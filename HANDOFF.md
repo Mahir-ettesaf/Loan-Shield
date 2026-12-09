@@ -160,3 +160,23 @@ Baseline was the previous site; every section was restyled, not just the step ca
 - Screenshots: `shots/prod-desktop-{hero,checker,permissions,calculator,steps,help}.png`, `shots/prod-mobile-{hero,result,calculator}.png`.
 
 The old trycloudflare tunnel URL is only a convenience mirror and dies with its process; treat the Pages URL as canonical.
+
+---
+
+## UX fix pass: result placement, collapsed checklist, quiet reset
+
+**1. Checklist collapsed by default.** `<details className="checklist">` renders without `open`, styled as one 48 px pill row with a chevron (`summary::after` rotates on open). Label: "লেখা পেস্ট করতে পারছেন না? চেকলিস্ট ব্যবহার করুন" / "Cannot paste the text? Use the checklist". Ticked items still drive the same `analyseMessage` path, so a checklist-only run produces the identical result panel.
+
+**2. Result moved under the input.** `.result-block` now lives *inside* `.form-card`, between the input's privacy line and the source chips. DOM order is textarea → result → source chips → checklist → actions, so the verdict, the reasons and the next step all come before any option. Order inside the card is verdict → reasons → next step → quoted message (the quote was moved below the next step so verdict/reasons/next step fit the first screen); "Why this result?" stays collapsible underneath. Pasted text and ticked checkboxes share this one panel.
+
+**3. Neutral when empty, quiet reset.** With no input the panel shows "এখনো যাচাই শুরু হয়নি" plus the same "কেন এই ফলাফল?" disclosure, now with a line explaining that explanations appear once a check runs. "Clear and start again" clears text, channel, checklist, permissions and cost, closes the checklist via a ref, and returns the panel to neutral. `scrollToCheck()` in `App.tsx` now no-ops when the checker is already on screen, and no handler moves focus — typing leaves `scrollY` and `document.activeElement` untouched (measured: 640 → 640 across five input events).
+
+**Verified on https://loan-shield.pages.dev** (deployed build `index-BvfB9D-l.js`, matching the local production build):
+- Fresh load, Bangla and English: checklist collapsed, summary 49 px tall on desktop / 72–75 px when wrapped at 390 and 320, neutral panel, why-disclosure present.
+- Fictional ৳750 + OTP message (both languages): "High-Risk Pattern" / "উচ্চ-ঝুঁকির ধরন", reasons ordered upfront money → OTP → time pressure, next step visible, result above the source chips.
+- Checklist-only run (text empty, two boxes ticked): identical panel, verdict and both warnings.
+- Reset: input empty, all boxes unchecked, checklist collapsed, panel neutral, why still present, scrollY unchanged, focus left on the Clear button.
+- Try an example: fictional message tag, verdict, cost receipt ৳4,250, checklist still collapsed.
+- No horizontal overflow at 320 / 390 / 1280; every action and the checklist row ≥ 40 px tall.
+- `npm test` 63/63, `npm run build` clean.
+- Screenshots: `shots/ux-collapsed-empty.png`, `shots/ux-result-desktop.png`, `shots/ux-checklist-open.png`, `shots/ux-result-mobile.png`.

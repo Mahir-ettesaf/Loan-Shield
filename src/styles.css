@@ -870,7 +870,7 @@ button {
   color: var(--teal);
 }
 
-/* checklist disclosure */
+/* checklist disclosure — one tappable row, collapsed by default */
 .checklist {
   margin-top: 18px;
   padding-top: 16px;
@@ -878,19 +878,55 @@ button {
 }
 
 .checklist summary {
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 10px 18px 10px 16px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-pill);
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--teal);
-  padding: 4px 0;
+  cursor: pointer;
+  list-style: none;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.checklist summary::-webkit-details-marker {
+  display: none;
+}
+
+.checklist summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-inline-start: 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-1px, -2px);
+  transition: transform 0.18s ease;
 }
 
 .checklist summary:hover {
+  border-color: #bccfc7;
+  color: var(--petrol);
+  background: #fff;
+}
+
+.checklist[open] summary {
+  background: var(--eucalyptus);
+  border-color: var(--teal);
   color: var(--petrol);
 }
 
+.checklist[open] summary::after {
+  transform: rotate(-135deg) translate(-2px, -1px);
+}
+
 .checklist-items {
-  margin-top: 8px;
+  margin-top: 10px;
   display: grid;
   gap: 2px;
 }
@@ -992,8 +1028,8 @@ button {
 
 /* ---------------------------------------------------------------- first result */
 
+/* the result lives inside the form card, directly under the input */
 .result-block {
-  max-width: 860px;
   margin-top: 20px;
   display: grid;
   gap: 10px;
@@ -1203,6 +1239,7 @@ button {
 }
 
 .optional-link {
+  margin-top: 14px;
   font-size: 0.82rem;
   color: var(--muted);
 }

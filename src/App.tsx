@@ -53,8 +53,17 @@ export default function App() {
     [analysis, permissions, cost],
   )
 
+  /**
+   * Brings the checker into view only when it is still off screen. Once the
+   * checker is already on screen, clearing or loading an example leaves the
+   * page exactly where it is — nothing scrolls and nothing takes focus.
+   */
   const scrollToCheck = useCallback(() => {
-    document.getElementById('check-message')?.scrollIntoView({ block: 'start' })
+    const section = document.getElementById('check-message')
+    if (!section) return
+    const { top } = section.getBoundingClientRect()
+    if (top >= -80 && top <= window.innerHeight * 0.45) return
+    section.scrollIntoView({ block: 'start' })
   }, [])
 
   /** Fills the fictional message and the cost scenario — each clearly labelled. */
