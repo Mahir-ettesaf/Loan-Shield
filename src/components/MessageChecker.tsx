@@ -152,7 +152,7 @@ export function MessageChecker({
             </div>
           </fieldset>
 
-          <details className="checklist">
+          <details className="checklist" open>
             <summary>
               {tr(
                 lang,

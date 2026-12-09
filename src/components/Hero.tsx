@@ -1,6 +1,6 @@
 import { tr, useLang } from '../i18n'
 import { HERO_EXAMPLE } from '../content/demo'
-import { CheckIcon, ClockIcon, LevelBadge, LockIcon, ShieldCheckIcon } from './ui'
+import { ArrowRightIcon, CheckIcon, ClockIcon, LevelBadge, LockIcon, ShieldCheckIcon } from './ui'
 
 export function Hero({ onTryExample }: { onTryExample: () => void }) {
   const lang = useLang()
@@ -8,6 +8,7 @@ export function Hero({ onTryExample }: { onTryExample: () => void }) {
   return (
     <section className="hero" id="top">
       <div className="wrap hero-grid">
+        {/* light side: parchment → eucalyptus */}
         <div className="hero-copy">
           <p className="hero-badge">
             <ShieldCheckIcon size={15} />
@@ -27,6 +28,7 @@ export function Hero({ onTryExample }: { onTryExample: () => void }) {
           <div className="hero-actions">
             <a className="btn btn--primary" href="#check-message">
               {tr(lang, 'অফার যাচাই করুন', 'Check an offer')}
+              <ArrowRightIcon size={16} />
             </a>
             <button type="button" className="btn btn--secondary" onClick={onTryExample}>
               {tr(lang, 'উদাহরণ দেখুন', 'Try an example')}
@@ -51,23 +53,23 @@ export function Hero({ onTryExample }: { onTryExample: () => void }) {
           </ul>
         </div>
 
-        {/* One compact, clearly fictional example — message only, no calculator tiles. */}
-        <aside className="example-card" aria-label={tr(lang, 'নমুনা যাচাই', 'Example check')}>
-          <div className="example-card__head">
-            <span className="example-card__label">{tr(lang, 'নমুনা যাচাই', 'Example check')}</span>
-            <span className="example-card__fiction">{tr(lang, 'কাল্পনিক', 'fictional')}</span>
+        {/* dark side: petrol panel with a pale message surface inside */}
+        <aside className="hero-panel" aria-label={tr(lang, 'নমুনা যাচাই', 'Example check')}>
+          <div className="hero-panel__head">
+            <span className="hero-panel__label">{tr(lang, 'নমুনা যাচাই', 'Example check')}</span>
+            <span className="hero-panel__tag">{tr(lang, 'কাল্পনিক', 'fictional')}</span>
           </div>
 
-          <blockquote className="example-quote" lang={lang === 'bn' ? 'bn' : 'en'}>
-            {HERO_EXAMPLE[lang]}
-          </blockquote>
+          <div className="hero-message">
+            <blockquote lang={lang === 'bn' ? 'bn' : 'en'}>{HERO_EXAMPLE[lang]}</blockquote>
+          </div>
 
-          <div className="example-verdict">
+          <div className="hero-panel__verdict">
             <LevelBadge level="high" />
           </div>
 
-          <p className="example-reason">
-            <b>{tr(lang, 'কারণ:', 'Why:')}</b>{' '}
+          <p className="hero-panel__row">
+            <span className="hero-panel__key">{tr(lang, 'কারণ', 'Why')}</span>
             {tr(
               lang,
               'ঋণ দেওয়ার আগে আলাদা করে টাকা চাওয়া হয়েছে।',
@@ -75,8 +77,8 @@ export function Hero({ onTryExample }: { onTryExample: () => void }) {
             )}
           </p>
 
-          <p className="example-next">
-            <b>{tr(lang, 'পরের ধাপ:', 'Next step:')}</b>{' '}
+          <p className="hero-panel__row">
+            <span className="hero-panel__key">{tr(lang, 'পরের ধাপ', 'Next step')}</span>
             {tr(
               lang,
               'ঋণদাতার অনুমোদন যাচাই করুন এবং ফি লোন থেকেই কাটা হবে কিনা লিখিতভাবে নিশ্চিত করুন।',

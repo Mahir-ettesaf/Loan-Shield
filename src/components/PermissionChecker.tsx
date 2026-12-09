@@ -34,23 +34,11 @@ const ICONS: Record<PermissionId, (props: { size?: number }) => JSX.Element> = {
 
 const ANSWER: Record<
   PermissionAnswer,
-  { label: Record<'bn' | 'en', string>; short: string; Icon: (p: { size?: number }) => JSX.Element }
+  { label: Record<'bn' | 'en', string>; Icon: (p: { size?: number }) => JSX.Element }
 > = {
-  granted: {
-    label: { bn: 'চাইছে', en: 'Requested' },
-    short: '!',
-    Icon: AlertTriangleIcon,
-  },
-  notChecked: {
-    label: { bn: 'জানি না', en: 'Unknown' },
-    short: '?',
-    Icon: InfoIcon,
-  },
-  noneObserved: {
-    label: { bn: 'চায়নি', en: 'Not requested' },
-    short: '✓',
-    Icon: CheckIcon,
-  },
+  granted: { label: { bn: 'চাইছে', en: 'Requested' }, Icon: AlertTriangleIcon },
+  notChecked: { label: { bn: 'জানি না', en: 'Unknown' }, Icon: InfoIcon },
+  noneObserved: { label: { bn: 'চায়নি', en: 'Not requested' }, Icon: CheckIcon },
 }
 
 const ANSWER_ORDER: PermissionAnswer[] = ['granted', 'notChecked', 'noneObserved']
@@ -84,8 +72,8 @@ export function PermissionChecker({
           )}
         />
 
-        <div className="card">
-          <div className="quick-actions">
+        <div className="perm-shell">
+          <div className="perm-toolbar">
             <button type="button" className="btn btn--quiet btn--sm" onClick={() => onFillAll('notChecked')}>
               {tr(lang, 'সবগুলো “জানি না”', 'All “unknown”')}
             </button>
@@ -97,42 +85,42 @@ export function PermissionChecker({
             </button>
           </div>
 
-          <div className="perm-grid">
+          <div className="perm-list">
             {PERMISSIONS.map((permission) => {
               const Icon = ICONS[permission.id]
               const answer = answers[permission.id]
               return (
-                <div className="perm" key={permission.id} data-answer={answer ?? 'unset'}>
-                  <div className="perm-top">
-                    <span className="perm-name">
-                      <Icon size={17} />
+                <div className="perm-row" key={permission.id} data-answer={answer ?? 'unset'}>
+                  <div className="perm-row__head">
+                    <span className="perm-row__name">
+                      <Icon size={18} />
                       {permission.label[lang]}
+                      {answer === 'granted' ? (
+                        <span className="perm-row__flag">{tr(lang, 'ঝুঁকি', 'risk')}</span>
+                      ) : null}
                     </span>
-                    {answer === 'granted' ? (
-                      <span className="perm-flag">{tr(lang, 'ঝুঁকি', 'risk')}</span>
-                    ) : null}
+
+                    <div className="perm-answers" role="group" aria-label={permission.label[lang]}>
+                      {ANSWER_ORDER.map((value) => {
+                        const meta = ANSWER[value]
+                        const active = answer === value
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            data-value={value}
+                            aria-pressed={active}
+                            onClick={() => onAnswer(permission.id, value)}
+                          >
+                            {active ? <meta.Icon size={13} /> : null}
+                            {meta.label[lang]}
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
 
-                  <div className="perm-answers" role="group" aria-label={permission.label[lang]}>
-                    {ANSWER_ORDER.map((value) => {
-                      const meta = ANSWER[value]
-                      const active = answer === value
-                      return (
-                        <button
-                          key={value}
-                          type="button"
-                          data-value={value}
-                          aria-pressed={active}
-                          onClick={() => onAnswer(permission.id, value)}
-                        >
-                          {active ? <meta.Icon size={13} /> : null}
-                          {meta.label[lang]}
-                        </button>
-                      )
-                    })}
-                  </div>
-
-                  <p className="perm-why">{permission.why[lang]}</p>
+                  <p className="perm-row__why">{permission.why[lang]}</p>
                 </div>
               )
             })}

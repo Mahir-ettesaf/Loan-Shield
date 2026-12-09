@@ -87,8 +87,8 @@ export function HelpSection() {
           ))}
         </ol>
 
-        <div className="report-rows">
-          <h3 className="report-rows__title">
+        <div className="links-panel">
+          <h3 className="links-panel__title">
             {tr(lang, 'অফিসিয়াল অভিযোগ ও যাচাই', 'Official reporting and verification')}
           </h3>
 
@@ -104,7 +104,7 @@ export function HelpSection() {
                   )}
                 </span>
               </div>
-              <div className="report-rows__links">
+              <div className="links-panel__links">
                 <a href="tel:16236">16236</a>
                 <a href="mailto:bb.cipc@bb.org.bd">bb.cipc@bb.org.bd</a>
               </div>
@@ -121,7 +121,7 @@ export function HelpSection() {
                   )}
                 </span>
               </div>
-              <div className="report-rows__links">
+              <div className="links-panel__links">
                 <a href="tel:+8801320010148">01320-010148</a>
                 <a href="mailto:cyber@police.gov.bd">cyber@police.gov.bd</a>
               </div>
@@ -138,7 +138,7 @@ export function HelpSection() {
                   )}
                 </span>
               </div>
-              <div className="report-rows__links">
+              <div className="links-panel__links">
                 <a href="https://www.bb.org.bd/en/index.php/financialactivity/bankfi" target="_blank" rel="noopener noreferrer">
                   bb.org.bd <ArrowRightIcon size={13} />
                 </a>
@@ -156,7 +156,7 @@ export function HelpSection() {
                   )}
                 </span>
               </div>
-              <div className="report-rows__links">
+              <div className="links-panel__links">
                 <a
                   href="https://www.bb.org.bd/fnansys/paymentsys/mfs_provider.pdf"
                   target="_blank"
@@ -168,7 +168,7 @@ export function HelpSection() {
             </li>
           </ul>
 
-          <p className="report-rows__note">
+          <p className="links-panel__note">
             {tr(
               lang,
               'যোগাযোগ ও লিংকগুলো বাংলাদেশ ব্যাংক (bb.org.bd) ও সিআইডি (cid.gov.bd) থেকে যাচাই করা। সন্দেহ হলে নিজে ওই সাইটে নম্বর মিলিয়ে নিন। “টাকা ফেরাতে আগে ফি” চাওয়া কোনো প্রতিষ্ঠানই অফিসিয়াল নয়।',

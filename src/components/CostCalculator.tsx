@@ -97,58 +97,58 @@ export function CostCalculator({
           )}
         />
 
-        <div className="card">
-          {exampleLoaded ? (
-            <div className="example-banner">
-              <div className="example-banner__head">
-                <span className="tag tag--example">{COST_EXAMPLE_LABEL[lang]}</span>
+        <div className="cost-layout">
+          <div className="cost-form">
+            {exampleLoaded ? (
+              <div className="example-banner">
+                <div className="example-banner__head">
+                  <span className="tag tag--example">{COST_EXAMPLE_LABEL[lang]}</span>
+                </div>
+                <ol className="seq">
+                  {COST_EXAMPLE_STEPS.map((step) => (
+                    <li key={step.key} className={`seq-step seq-step--${step.key}`}>
+                      <span>{COST_EXAMPLE_STEP_LABEL[step.key][lang]}</span>
+                      <b>{formatMoney(step.amount, lang)}</b>
+                    </li>
+                  ))}
+                </ol>
+                <p>{EXAMPLES_DIFFER_NOTE[lang]}</p>
               </div>
-              <ol className="seq">
-                {COST_EXAMPLE_STEPS.map((step) => (
-                  <li key={step.key} className={`seq-step seq-step--${step.key}`}>
-                    <span>{COST_EXAMPLE_STEP_LABEL[step.key][lang]}</span>
-                    <b>{formatMoney(step.amount, lang)}</b>
-                  </li>
-                ))}
-              </ol>
-              <p>{EXAMPLES_DIFFER_NOTE[lang]}</p>
-            </div>
-          ) : null}
+            ) : null}
 
-          <div className="cost-grid">
-            {FIELDS.map((item) => {
-              const errorCode = result.errors[item.field]
-              return (
-                <label className="field" key={item.field}>
-                  <span className="cost-input-label">{item.label[lang]}</span>
-                  <span className="cost-input-hint">{item.hint[lang]}</span>
-                  <span className="input-wrap">
-                    {item.unit === '৳' ? <span className="unit unit--prefix">৳</span> : null}
-                    <input
-                      type="text"
-                      inputMode={item.unit === '৳' ? 'decimal' : 'numeric'}
-                      value={input[item.field]}
-                      onInput={(event) => onChange(item.field, event.currentTarget.value)}
-                      placeholder={item.unit === '৳' ? '5000' : '7'}
-                      aria-invalid={errorCode ? 'true' : 'false'}
-                      aria-describedby={errorCode ? `err-${item.field}` : undefined}
-                      lang="en"
-                    />
-                    {item.unit === 'days' ? (
-                      <span className="unit unit--suffix">{tr(lang, 'দিন', 'days')}</span>
-                    ) : null}
-                  </span>
-                  {errorCode ? (
-                    <span className="field-error" id={`err-${item.field}`}>
-                      {ERROR_TEXT[errorCode][lang]}
+            <div className="cost-grid">
+              {FIELDS.map((item) => {
+                const errorCode = result.errors[item.field]
+                return (
+                  <label className="field" key={item.field}>
+                    <span className="cost-input-label">{item.label[lang]}</span>
+                    <span className="cost-input-hint">{item.hint[lang]}</span>
+                    <span className="input-wrap">
+                      {item.unit === '৳' ? <span className="unit unit--prefix">৳</span> : null}
+                      <input
+                        type="text"
+                        inputMode={item.unit === '৳' ? 'decimal' : 'numeric'}
+                        value={input[item.field]}
+                        onInput={(event) => onChange(item.field, event.currentTarget.value)}
+                        placeholder={item.unit === '৳' ? '5000' : '7'}
+                        aria-invalid={errorCode ? 'true' : 'false'}
+                        aria-describedby={errorCode ? `err-${item.field}` : undefined}
+                        lang="en"
+                      />
+                      {item.unit === 'days' ? (
+                        <span className="unit unit--suffix">{tr(lang, 'দিন', 'days')}</span>
+                      ) : null}
                     </span>
-                  ) : null}
-                </label>
-              )
-            })}
-          </div>
+                    {errorCode ? (
+                      <span className="field-error" id={`err-${item.field}`}>
+                        {ERROR_TEXT[errorCode][lang]}
+                      </span>
+                    ) : null}
+                  </label>
+                )
+              })}
+            </div>
 
-          <div aria-live="polite">
             {result.cashFirstWarning ? (
               <div className="warning-strip">
                 <AlertTriangleIcon size={17} />
@@ -179,78 +179,79 @@ export function CostCalculator({
                 )}
               </span>
             </label>
+          </div>
+
+          {/* receipt-style results panel; on phones it stacks right after the inputs */}
+          <aside className="receipt" aria-live="polite">
+            <div className="receipt__head">
+              <span className="receipt__title">{tr(lang, 'হিসাবের রসিদ', 'The numbers')}</span>
+              <span className="receipt__badge">{tr(lang, 'আসল খরচ', 'true cost')}</span>
+            </div>
 
             {result.ok ? (
               <>
-                <div className="amounts">
-                  <div className="amount amount--received">
-                    <span>{tr(lang, 'আপনি হাতে পাবেন', 'You receive')}</span>
-                    <b>{formatMoney(result.actualReceived ?? 0, lang)}</b>
-                  </div>
-                  <div className="amount">
-                    <span>{tr(lang, 'মোট ফেরত দিতে হবে', 'You repay')}</span>
-                    <b>{formatMoney(result.values.totalRepayment ?? 0, lang)}</b>
-                  </div>
-                  <div className="amount amount--cost">
-                    <span>{tr(lang, 'মোট খরচ (সুদ ও ফি)', 'Total borrowing cost')}</span>
-                    <b>{formatMoney(result.totalCost ?? 0, lang)}</b>
-                  </div>
+                <div className="receipt__row receipt__row--hero">
+                  <span>{tr(lang, 'আপনি হাতে পাবেন', 'You receive')}</span>
+                  <b>{formatMoney(result.actualReceived ?? 0, lang)}</b>
+                </div>
+                <div className="receipt__row">
+                  <span>{tr(lang, 'মোট ফেরত দিতে হবে', 'You repay')}</span>
+                  <b>{formatMoney(result.values.totalRepayment ?? 0, lang)}</b>
+                </div>
+                <div className="receipt__row receipt__row--cost">
+                  <span>{tr(lang, 'মোট খরচ (সুদ ও ফি)', 'Total borrowing cost')}</span>
+                  <b>{formatMoney(result.totalCost ?? 0, lang)}</b>
                 </div>
 
-                <div className="rates">
-                  <div className="rate">
-                    <span>
-                      {formatNumber(result.values.loanDays ?? 0, 0, lang)}{' '}
-                      {tr(lang, 'দিনে খরচ', 'days of cost')}
-                    </span>
-                    <b>{formatPercent(result.periodCostPercent ?? 0, 1, lang)}</b>
-                  </div>
-                  <div className="rate">
-                    <span>{tr(lang, 'বছরে সরল হিসাবে', 'Per year, simple')}</span>
-                    <b>{formatPercent(result.annualizedPercent ?? 0, 0, lang)}</b>
-                  </div>
+                <div className="receipt__sep" aria-hidden="true" />
+
+                <div className="receipt__row receipt__row--primary">
+                  <span>
+                    {formatNumber(result.values.loanDays ?? 0, 0, lang)}
+                    {tr(lang, ' দিনের খরচ', ' days of cost')}
+                  </span>
+                  <b>{formatPercent(result.periodCostPercent ?? 0, 1, lang)}</b>
+                </div>
+                <div className="receipt__row receipt__row--secondary">
+                  <span>{tr(lang, 'বছরে সরল হিসাবে', 'Per year, simple')}</span>
+                  <b>{formatPercent(result.annualizedPercent ?? 0, 0, lang)}</b>
                 </div>
 
-                <p className="cost-caption">
+                <p className="receipt__note">
                   {tr(
                     lang,
-                    '“বছরে সরল” = সময়ের খরচ % × ৩৬৫ ÷ দিন — এটি শুধু তুলনার জন্য সরল হিসাব, চক্রবৃদ্ধি ধরা হয়নি।',
-                    '“Per year, simple” = period cost % × 365 ÷ days — a simple comparison only, not compounded.',
+                    '“বছরে সরল” = সময়ের খরচ % × ৩৬৫ ÷ দিন — শুধু তুলনার জন্য, চক্রবৃদ্ধি ধরা হয়নি।',
+                    '“Per year, simple” = period cost % × 365 ÷ days — a comparison only, not compounded.',
                   )}
                 </p>
               </>
-            ) : result.hasInput ? (
-              <div className="missing-panel">
-                <p className="missing-panel__title">
-                  {tr(lang, 'হিসাব করতে এখনো যা দরকার:', 'Still needed to do the maths:')}
-                </p>
-                <ul>
-                  {result.missing.map((field) => (
-                    <li key={field}>{FIELD_LABEL[field][lang]}</li>
-                  ))}
-                  {Object.keys(result.errors).length > 0 ? (
-                    <li>{tr(lang, 'লাল লেখা ঘরগুলো ঠিক করুন', 'Fix the fields marked in red')}</li>
-                  ) : null}
-                </ul>
-                <button type="button" className="btn btn--quiet btn--sm" onClick={onTryExample}>
-                  {tr(lang, 'খরচের উদাহরণ বসান', 'Use the cost example')}
-                </button>
-              </div>
             ) : (
-              <div className="missing-panel">
+              <div className="receipt__empty">
                 <p>
-                  {tr(
-                    lang,
-                    'অফারে চারটি সংখ্যা থাকলে চারটি ঘর পূরণ করুন। বাকি তথ্য না দিলেও প্রথম ধাপের ফলাফল আপনি পাচ্ছেন।',
-                    'If the offer gives four numbers, fill in four boxes. You still get the step-one result without any of this.',
-                  )}
+                  {result.hasInput
+                    ? tr(lang, 'হিসাব করতে এখনো যা দরকার:', 'Still needed to do the maths:')
+                    : tr(
+                        lang,
+                        'অফারে চারটি সংখ্যা থাকলে ডান দিকের ঘরগুলো পূরণ করুন।',
+                        'If the offer gives four numbers, fill in the fields on the left.',
+                      )}
                 </p>
+                {result.hasInput ? (
+                  <ul>
+                    {result.missing.map((field) => (
+                      <li key={field}>{FIELD_LABEL[field][lang]}</li>
+                    ))}
+                    {Object.keys(result.errors).length > 0 ? (
+                      <li>{tr(lang, 'লাল লেখা ঘরগুলো ঠিক করুন', 'Fix the fields marked in red')}</li>
+                    ) : null}
+                  </ul>
+                ) : null}
                 <button type="button" className="btn btn--quiet btn--sm" onClick={onTryExample}>
                   {tr(lang, 'খরচের উদাহরণ বসান', 'Use the cost example')}
                 </button>
               </div>
             )}
-          </div>
+          </aside>
         </div>
       </div>
     </section>
