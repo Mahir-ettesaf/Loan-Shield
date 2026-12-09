@@ -97,3 +97,40 @@ account", so the static build still needs a real host to go live permanently.
 Durable publishing needs a host account (see above). Then: share-to-check, screenshot OCR, Bangla voice guidance, in-app licensed-lender search, printed QR one-pager.
 
 Official contacts in the app were checked against bb.org.bd (CIPC 16236, licensed banks/FCs page, MFS providers PDF) and cid.gov.bd (Cyber Police Centre 01320-010148). Re-check before any republication.
+
+---
+
+## Visual design pass (latest)
+
+Baseline was the previous site; every section was restyled, not just the step cards.
+
+**Palette** — ink `#172D2B`, muted `#4A605B`, petrol `#123238`, teal `#14574C`, porcelain `#FAFAF6`, parchment `#F3EFE6`, eucalyptus `#DDECE4`, pale mint `#F1F7EF`, mist `#E5EDF3`, blue-gray `#F3F6F9`, lavender `#EEEAF5`, pearl `#FAF8FB`. No gold, no yellow marker; bright colour is confined to warnings (rose/high/caution).
+
+**Section fields** (verified computed backgrounds on the live URL):
+
+| section | background |
+| --- | --- |
+| hero | `linear-gradient(148deg, #F3EFE6, #DDECE4)` |
+| checker | `linear-gradient(#F1F7EF, #FAFAF6 78%)` |
+| permissions | `linear-gradient(#E5EDF3, #F3F6F9)` |
+| calculator | `linear-gradient(155deg, #EEEAF5, #FAF8FB 62%, #FAFAF6)` |
+| how it works | `#FAFAF6` |
+| help | `#F3EFE6` |
+| privacy | `#DDECE4` |
+| footer | `linear-gradient(#123238, #0D272C)` |
+
+**Structure changes**
+- Hero: asymmetrical two-column (copy on parchment, example on deep petrol `linear-gradient(160deg, #1B444A, #123238)`), pale message surface with inset edge inside the dark panel, one verdict + "why" + "next step" row.
+- Calculator: `.cost-layout` grid, inputs left / receipt right on desktop (544 px + 492 px at 1280), receipt stacks below inputs on phones; period cost is the large figure, annualised is muted secondary.
+- Permissions: `.perm-row` list with icon + name + risk pill on one line, three-way answer group (granted / not checked / not requested) per row, 1 px separators, explanation underneath.
+- Message checker: checklist `<details>` is `open` by default so the manual route is visible, still collapsible.
+- Help & reporting: official links in a `.links-panel` blue-gray block with row dividers; no owner-contact panel (waiting on an approved email).
+- Favicon: pale eucalyptus shield on petrol (gold removed).
+
+**Verification**
+- `npm test` 63/63, `npm run build` clean (JS 79.1 kB / 31.3 kB gzip, CSS 30.7 kB / 6.8 kB gzip, 8 self-hosted font files).
+- Contrast on real surfaces: body 6.44, hint on mist 5.69, petrol panel text 10.47, panel key 6.94, step text 8.64, privacy 8.07, receipt/labels 6.21–6.74.
+- No horizontal overflow at 320/360/390/768/1280 in both languages; no clipped text on 390; no tap target under 34 px.
+- Flows re-checked after the restyle: example, message-only, checklist-only, permissions (granted → caution, risk pill), calculator (৳4,250 / ৳5,000 / ৳750 · 17.6% · 920%), reset, EN toggle, `#help` anchor lands at 88 px under the sticky header.
+- Zero cross-origin requests; fonts resolve only to the eight self-hosted faces.
+- Screenshots: `shots/visual2-desktop-{hero,checker,calculator,steps,help}.png`, `shots/visual2-mobile-{hero,result,calculator}.png`.
