@@ -7,3 +7,9 @@ dist-ssr
 coverage
 shots
 *.tsbuildinfo
+
+# Cloudflare Pages deploy token (never commit)
+.cf-token
+.cf-account
+loan-shield-dist.zip
+shots/
