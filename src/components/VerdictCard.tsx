@@ -114,10 +114,17 @@ export function VerdictCard({
   return (
     <section className="section section--tint" id="result" aria-labelledby="result-title">
       <div className="wrap">
-        <p className="eyebrow">{tr(lang, 'চতুর্থ ধাপ', 'Step four')}</p>
+        <p className="eyebrow">{tr(lang, 'সব মিলিয়ে', 'All checks combined')}</p>
         <h2 className="section-title" id="result-title">
-          {tr(lang, 'ফলাফল ও পরের ধাপ', 'The result and what to do next')}
+          {tr(lang, 'বিস্তারিত ফলাফল ও পরের ধাপ', 'The full result and what to do next')}
         </h2>
+        <p className="section-intro">
+          {tr(
+            lang,
+            'ঐচ্ছিক দুটি ধাপ পূরণ করলে এখানে তিনটি যাচাই একসাথে দেখা যাবে। যেকোনো একটি ধাপ বাদ দিলে সেটি “অজানা” হিসেবে গণনা হয়, নিরাপদ হিসেবে নয়।',
+            'Fill in the two optional steps and the three checks are shown together here. A step you skip counts as unknown, never as safe.',
+          )}
+        </p>
 
         <div className="card mt-lg">
           <div className="verdict-grid">

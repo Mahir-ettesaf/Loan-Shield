@@ -1,6 +1,7 @@
 import { formatMoney, formatNumber, formatPercent } from '../domain/digits'
 import type { CostErrorCode, LoanCostInput, LoanCostResult, LoanField } from '../domain/loanCost'
 import { tr, useLang } from '../i18n'
+import { COST_EXAMPLE_LABEL, EXAMPLES_DIFFER_NOTE } from '../content/demo'
 import { AlertTriangleIcon, StepHead } from './ui'
 
 const ERROR_TEXT: Record<CostErrorCode, Record<'bn' | 'en', string>> = {
@@ -66,12 +67,14 @@ const FIELD_LABEL: Record<LoanField, Record<'bn' | 'en', string>> = {
 export function CostCalculator({
   input,
   result,
+  exampleLoaded,
   onChange,
   onFeeToggle,
   onTryExample,
 }: {
   input: LoanCostInput
   result: LoanCostResult
+  exampleLoaded: boolean
   onChange: (field: LoanField, value: string) => void
   onFeeToggle: (value: boolean) => void
   onTryExample: () => void
@@ -83,6 +86,7 @@ export function CostCalculator({
       <div className="wrap">
         <StepHead
           step={3}
+          optional
           title={tr(lang, 'আসলে কত খরচ হচ্ছে?', 'What does it really cost?')}
           hint={tr(
             lang,
@@ -92,6 +96,13 @@ export function CostCalculator({
         />
 
         <div className="card step-card">
+          {exampleLoaded ? (
+            <div className="example-banner">
+              <span className="example-chip">{COST_EXAMPLE_LABEL[lang]}</span>
+              <p>{EXAMPLES_DIFFER_NOTE[lang]}</p>
+            </div>
+          ) : null}
+
           <div className="cost-grid">
             {FIELDS.map((item) => {
               const errorCode = result.errors[item.field]
@@ -205,7 +216,7 @@ export function CostCalculator({
                   ) : null}
                 </ul>
                 <button type="button" className="btn btn--ghost btn--sm" onClick={onTryExample} style={{ marginTop: 10 }}>
-                  {tr(lang, 'উদাহরণের সংখ্যা বসিয়ে দেখুন', 'Fill in the example numbers')}
+                  {tr(lang, 'খরচের উদাহরণ বসান', 'Use the cost example')}
                 </button>
               </div>
             ) : (

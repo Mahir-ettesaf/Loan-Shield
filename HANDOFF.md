@@ -9,7 +9,7 @@ Stack: Preact 11 + TypeScript 5.6 + Vite 5.4, Vitest 2.1. Static, client-only, n
 cd /c/Users/A1/loan-shield
 npm ci
 npm run dev        # http://localhost:5173
-npm test           # 58 tests
+npm test           # 63 tests
 npm run build      # tsc -b && vite build -> dist/
 npm run preview    # serve dist/
 ```
@@ -41,10 +41,25 @@ account", so the static build still needs a real host to go live permanently.
 - Preact core (not preact/compat, not React): the compat layer carries `__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED` that a host scanner flags.
 - Inputs use `onInput`, not `onChange`: Preact fires `change` on blur only.
 
+## Polish pass (review feedback)
+
+- Message result is now a compact scan card (level, ≤3 reasons with matched words, one next step) with
+  the long explanation behind “কেন এই ফলাফল? / Why this result?”. It sits ~140 px below the textarea on a phone.
+- The message example and the cost example are separate labelled scenarios (“Fictional message example” /
+  “Cost example — fee deducted from loan”) plus a note that they are different transactions.
+  `src/content/demo.test.ts` locks this: the message example triggers the upfront warning, the cost
+  example sets `feeDeductedFromPromised` so it raises no cash-first warning.
+- Upfront-payment advice is specific (a separate payment before disbursement) and ends with a
+  verification step; the old blanket “a licensed lender deducts its fee” claim is gone and a test asserts it.
+- Channel chips moved below the result and relabelled “does not change the result”.
+- Privacy copy matches reality: no web fonts (nothing to claim), offline support explicitly denied.
+
 ## Verified (December 2026)
 
 - `npm ci`, `npm test` (58/58), `npm run build` all clean.
 - Public HTTPS URL, fresh browser session, no cookies: loads, no login field, no festival/prototype branding, no console errors, no failed requests.
+- 63/63 tests after the polish pass, including the four new example-labels tests and the negation regressions.
+- Re-verified after the polish: example labels and 5,000 → 750 → 4,250 → 5,000 sequence in both languages, compact scan (3 reasons + next step), checklist-only flow, reset, keyboard focus ring on chips, mobile 360/390/768 with no overflow or clipped text.
 - Network panel: exactly three same-origin requests (document, JS, CSS) and nothing after typing or analysing — no third-party requests at all.
 - Message-only flow on the public URL: "no documents … 750 taka processing fee first within 10 minutes" → High-Risk Pattern with three named signals, permissions and cost listed as unknown.
 - Fictional example on the public URL: ৳4,250 received, ৳750 cost, 17.6% over 7 days, ~920% simple annualised, 0 missing items.

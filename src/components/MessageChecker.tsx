@@ -2,7 +2,9 @@ import type { MessageAnalysis } from '../domain/analyzeMessage'
 import type { ChannelId, SignalId } from '../domain/messageRules'
 import { signalLabel } from '../domain/messageSummary'
 import { SIGNAL_EXAMPLE } from '../content/signalExamples'
+import { EXAMPLES_DIFFER_NOTE, MESSAGE_EXAMPLE_LABEL } from '../content/demo'
 import { tr, useLang } from '../i18n'
+import type { RiskLevel } from '../domain/types'
 import { HighlightedText } from './HighlightedText'
 import { LevelBadge, LockIcon, SparkIcon, StepHead } from './ui'
 
@@ -25,11 +27,28 @@ const CHECKLIST: SignalId[] = [
   'link',
 ]
 
+/** One practical next step, kept to a single line for the scanning view. */
+const NEXT_STEP: Record<RiskLevel, Record<'bn' | 'en', string>> = {
+  high: {
+    bn: 'টাকা পাঠাবেন না, অ্যাপ ইনস্টল করবেন না — আগে ঋণদাতার নাম বাংলাদেশ ব্যাংকের অনুমোদিত তালিকায় মিলিয়ে দেখুন।',
+    en: 'Do not send money or install the app — first match the lender’s name against Bangladesh Bank’s licensed list.',
+  },
+  caution: {
+    bn: 'টাকা পাঠানোর আগে ঋণদাতার অনুমোদন আর সব ফি লিখিতভাবে যাচাই করুন।',
+    en: 'Before sending anything, verify the lender’s licence and every fee in writing.',
+  },
+  lower: {
+    bn: 'শর্ত লিখিতভাবে নিন এবং শুরুর দিকে ছোট অঙ্কে থাকুন।',
+    en: 'Get the terms in writing and keep early amounts small.',
+  },
+}
+
 export function MessageChecker({
   text,
   channel,
   checklist,
   result,
+  messageExample,
   onText,
   onChannel,
   onChecklist,
@@ -40,6 +59,7 @@ export function MessageChecker({
   channel: ChannelId | null
   checklist: SignalId[]
   result: MessageAnalysis
+  messageExample: boolean
   onText: (value: string) => void
   onChannel: (value: ChannelId | null) => void
   onChecklist: (id: SignalId) => void
@@ -47,6 +67,8 @@ export function MessageChecker({
   onClear: () => void
 }) {
   const lang = useLang()
+  const topReasons = result.findings.slice(0, 3)
+  const hiddenReasons = Math.max(0, result.findings.length - topReasons.length)
 
   return (
     <section className="section" id="check-message" aria-labelledby="check-message-title">
@@ -63,12 +85,17 @@ export function MessageChecker({
 
         <div className="card step-card">
           <label className="field">
-            <span className="field-label">{tr(lang, 'অফারের লেখা', 'The offer text')}</span>
+            <span className="field-label">
+              {tr(lang, 'অফারের লেখা', 'The offer text')}
+              {messageExample ? (
+                <span className="example-chip">{MESSAGE_EXAMPLE_LABEL[lang]}</span>
+              ) : null}
+            </span>
             <span className="field-help">
               {tr(
                 lang,
-                'নিজের নাম, ফোন নম্বর বা অ্যাকাউন্ট নম্বর থাকলে পেস্ট করার আগে মুছে ফেলুন। এই লেখা কোথাও পাঠানো হয় না — আপনার ব্রাউজারেই যাচাই হয়।',
-                'Remove your name, phone number or account number before pasting. This text is never sent anywhere — it is checked inside your browser.',
+                'নিজের নাম, ফোন নম্বর বা অ্যাকাউন্ট নম্বর থাকলে পেস্ট করার আগে মুছে ফেলুন।',
+                'Remove your name, phone number or account number before pasting.',
               )}
             </span>
             <textarea
@@ -79,14 +106,146 @@ export function MessageChecker({
                 'যেমন: অভিনন্দন! আপনার লোন অনুমোদিত হয়েছে। ফি আগে পাঠান…',
                 'For example: Congratulations! Your loan is approved. Send the fee first…',
               )}
-              rows={5}
+              rows={4}
               lang={lang === 'bn' ? 'bn' : 'en'}
               aria-describedby="message-privacy"
             />
           </label>
 
+          <p className="privacy-note" id="message-privacy">
+            <LockIcon size={15} />
+            <span>
+              {tr(
+                lang,
+                'আপনার বার্তা এই ব্রাউজারেই যাচাই হয় — কোনো সার্ভারে পাঠানো হয় না, কোনো অ্যাকাউন্ট লাগে না। কোনো লিংক খোলা হয় না; লিংক শুধু লেখা হিসেবেই দেখা হয়।',
+                'Your message is checked in this browser — it is not uploaded and no account is needed. No link is opened; a link is only read as text.',
+              )}
+            </span>
+          </p>
+
+          {/* Result sits directly under the input so it is visible without hunting. */}
+          <div aria-live="polite" className="result">
+            {result.hasInput ? (
+              <>
+                <div className={`result-panel result-panel--${result.level ?? 'caution'}`}>
+                  <div className="scan-head">
+                    <LevelBadge level={result.level} />
+                    {result.findings.length > 0 ? (
+                      <span className="scan-count">
+                        {tr(lang, `${result.findings.length}টি সংকেত`, `${result.findings.length} signals`)}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {result.hasText && result.highlights.length > 0 ? (
+                    <p className="preview-msg scan-msg" lang={lang === 'bn' ? 'bn' : 'en'}>
+                      <HighlightedText text={text} ranges={result.highlights} />
+                    </p>
+                  ) : null}
+
+                  {topReasons.length > 0 ? (
+                    <ul className="scan-list">
+                      {topReasons.map((finding) => (
+                        <li key={finding.id}>
+                          <span className="signal-quote">{signalLabel(finding.id, lang)}</span>
+                          {finding.matches.length > 0 ? (
+                            <span className="scan-quote">
+                              {finding.matches
+                                .slice(0, 1)
+                                .map((match) => `“${match.phrase}”`)
+                                .join('')}
+                            </span>
+                          ) : null}
+                        </li>
+                      ))}
+                      {hiddenReasons > 0 ? (
+                        <li className="scan-more">
+                          {tr(lang, `আরও ${hiddenReasons}টি`, `${hiddenReasons} more`)}
+                        </li>
+                      ) : null}
+                    </ul>
+                  ) : null}
+
+                  <p className="scan-next">
+                    <b>{tr(lang, 'পরের ধাপ:', 'Next step:')}</b>{' '}
+                    {NEXT_STEP[result.level ?? 'caution'][lang]}
+                  </p>
+                </div>
+
+                <details className="why-details">
+                  <summary className="details-summary">
+                    {tr(lang, 'কেন এই ফলাফল?', 'Why this result?')}
+                  </summary>
+                  <p className="result-summary">{result.summary}</p>
+
+                  {result.findings.length > 0 ? (
+                    <ul className="signal-list">
+                      {result.findings.map((finding) => (
+                        <li key={finding.id}>
+                          <span>
+                            <span className="signal-quote">{signalLabel(finding.id, lang)}</span>
+                            {finding.matches.length > 0
+                              ? ` — ${finding.matches
+                                  .slice(0, 2)
+                                  .map((match) => `“${match.phrase}”`)
+                                  .join(', ')}`
+                              : ''}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+
+                  {result.negated.length > 0 ? (
+                    <p className="negation-note">
+                      {tr(
+                        lang,
+                        `“নেই / না / never” দিয়ে বাতিল হওয়া বাক্যাংশ হিসাবে ধরা হয়নি: ${result.negated
+                          .map((id) => signalLabel(id, lang))
+                          .join(', ')}।`,
+                        `Phrases cancelled by “no / not / never” were not counted: ${result.negated
+                          .map((id) => signalLabel(id, lang))
+                          .join(', ')}.`,
+                      )}
+                    </p>
+                  ) : null}
+                </details>
+
+                <p className="optional-link">
+                  {tr(
+                    lang,
+                    'আরও নিশ্চিত হতে ঐচ্ছিক দুটি ধাপ দেখুন: ',
+                    'For a fuller picture, two optional follow-up checks: ',
+                  )}
+                  <a href="#check-permissions">{tr(lang, 'অনুমতি', 'permissions')}</a>
+                  {' · '}
+                  <a href="#check-cost">{tr(lang, 'আসল খরচ', 'true cost')}</a>
+                </p>
+              </>
+            ) : (
+              <div className="result-panel result-panel--pending">
+                <LevelBadge level={null} pendingText={tr(lang, 'এখনো যাচাই শুরু হয়নি', 'Not checked yet')} />
+                <p className="result-summary">
+                  {tr(
+                    lang,
+                    'উপরের বাক্সে অফারের লেখা দিলেই এখানে সাথে সাথে ফলাফল দেখাবে। অনুমতি বা ঋণের অঙ্ক না দিলেও এই ফলাফল পাবেন।',
+                    'Paste the offer above and a result appears here straight away. You get it even without filling in permissions or loan amounts.',
+                  )}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Context, not evidence: the channel changes nothing in the result,
+              so it sits after it rather than pushing the result down the page. */}
           <div className="field">
-            <span className="field-label">{tr(lang, 'কোথা থেকে এসেছে?', 'Where did it come from?')}</span>
+            <span className="field-label">
+              {tr(
+                lang,
+                'কোথা থেকে এসেছে? (ফলাফল বদলায় না)',
+                'Where did it come from? (does not change the result)',
+              )}
+            </span>
             <div className="chip-row" role="group" aria-label={tr(lang, 'বার্তার মাধ্যম', 'Message channel')}>
               {CHANNELS.map((item) => (
                 <button
@@ -109,15 +268,8 @@ export function MessageChecker({
             </p>
           </div>
 
-          <details className="mt-lg">
-            <summary
-              style={{
-                cursor: 'pointer',
-                fontWeight: 600,
-                fontSize: '0.9rem',
-                color: 'var(--brand-2)',
-              }}
-            >
+          <details>
+            <summary className="details-summary">
               {tr(
                 lang,
                 'লেখা পেস্ট করতে পারছেন না? চেকলিস্টে টিক দিন',
@@ -134,25 +286,12 @@ export function MessageChecker({
                   />
                   <span>
                     {signalLabel(id, lang)}
-                    <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                      {SIGNAL_EXAMPLE[id][lang]}
-                    </span>
+                    <span className="checkbox-hint">{SIGNAL_EXAMPLE[id][lang]}</span>
                   </span>
                 </label>
               ))}
             </div>
           </details>
-
-          <p className="privacy-note" id="message-privacy">
-            <LockIcon size={15} />
-            <span>
-              {tr(
-                lang,
-                'কোনো লিংক খোলা হয় না, কোনো সার্ভারে লেখা যায় না, কোনো অ্যাকাউন্ট লাগে না। ট্যাব বন্ধ করলেই লেখাটি মুছে যায়।',
-                'No link is opened, no text is uploaded, no account is needed. Close the tab and the text is gone.',
-              )}
-            </span>
-          </p>
 
           <div className="row-actions">
             <button type="button" className="btn btn--ghost btn--sm" onClick={onTryExample}>
@@ -163,72 +302,7 @@ export function MessageChecker({
               {tr(lang, 'সব মুছে আবার শুরু করুন', 'Clear and start again')}
             </button>
           </div>
-
-          <div aria-live="polite" className="result">
-            {result.hasInput ? (
-              <div className={`result-panel result-panel--${result.level ?? 'caution'}`}>
-                <LevelBadge level={result.level} />
-                <p className="result-summary">{result.summary}</p>
-
-                {result.hasText && result.highlights.length > 0 ? (
-                  <details style={{ marginTop: 10 }}>
-                    <summary style={{ cursor: 'pointer', fontSize: '0.83rem', color: 'var(--brand-2)', fontWeight: 600 }}>
-                      {tr(lang, 'যে শব্দগুলো চিহ্নিত হয়েছে', 'Words that were flagged')}
-                    </summary>
-                    <p className="preview-msg" style={{ marginTop: 8 }} lang={lang === 'bn' ? 'bn' : 'en'}>
-                      <HighlightedText text={text} ranges={result.highlights} />
-                    </p>
-                  </details>
-                ) : null}
-
-                {result.findings.length > 0 ? (
-                  <ul className="signal-list">
-                    {result.findings.map((finding) => (
-                      <li key={finding.id}>
-                        <span>
-                          <span className="signal-quote">{signalLabel(finding.id, lang)}</span>
-                          {finding.matches.length > 0 ? (
-                            <>
-                              {' — '}
-                              {finding.matches
-                                .slice(0, 2)
-                                .map((match) => `“${match.phrase}”`)
-                                .join(', ')}
-                            </>
-                          ) : null}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-
-                {result.negated.length > 0 ? (
-                  <p className="negation-note">
-                    {tr(
-                      lang,
-                      `“নেই / না / never” দিয়ে বাতিল হওয়া বাক্যাংশ হিসাবে ধরা হয়নি: ${result.negated
-                        .map((id) => signalLabel(id, lang))
-                        .join(', ')}।`,
-                      `Phrases cancelled by “no / not / never” were not counted: ${result.negated
-                        .map((id) => signalLabel(id, lang))
-                        .join(', ')}.`,
-                    )}
-                  </p>
-                ) : null}
-              </div>
-            ) : (
-              <div className="result-panel result-panel--pending">
-                <LevelBadge level={null} pendingText={tr(lang, 'এখনো যাচাই শুরু হয়নি', 'Not checked yet')} />
-                <p className="result-summary">
-                  {tr(
-                    lang,
-                    'উপরের বাক্সে অফারের লেখা দিলেই এখানে সাথে সাথে বাংলায় ফলাফল দেখাবে। অনুমতি বা ঋণের অঙ্ক না দিলেও এই ফলাফল পাবেন।',
-                    'Paste the offer above and a plain-language result appears here straight away. You get it even without filling in permissions or loan amounts.',
-                  )}
-                </p>
-              </div>
-            )}
-          </div>
+          <p className="example-caption">{EXAMPLES_DIFFER_NOTE[lang]}</p>
         </div>
       </div>
     </section>

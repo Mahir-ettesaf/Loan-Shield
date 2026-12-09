@@ -217,10 +217,12 @@ export function StepHead({
   step,
   title,
   hint,
+  optional = false,
 }: {
   step: number
   title: string
   hint: string
+  optional?: boolean
 }) {
   const lang = useLang()
   return (
@@ -229,7 +231,12 @@ export function StepHead({
         {lang === 'bn' ? ['১', '২', '৩', '৪', '৫'][step - 1] ?? step : step}
       </span>
       <div>
-        <h3 className="step-title">{title}</h3>
+        <h3 className="step-title">
+          {title}
+          {optional ? (
+            <span className="step-optional">{tr(lang, 'ঐচ্ছিক', 'optional')}</span>
+          ) : null}
+        </h3>
         <p className="step-hint">{hint}</p>
       </div>
     </div>

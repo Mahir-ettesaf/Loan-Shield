@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks'
 import { analyzeMessage } from './domain/analyzeMessage'
-import { EMPTY_LOAN_COST_INPUT, reviewLoanCost, type LoanCostInput, type LoanField } from './domain/loanCost'
-import type { ChannelId, SignalId } from './domain/messageRules'
 import {
-  reviewPermissions,
-  type PermissionAnswer,
-  type PermissionId,
-} from './domain/permissions'
+  EMPTY_LOAN_COST_INPUT,
+  reviewLoanCost,
+  type LoanCostInput,
+  type LoanField,
+} from './domain/loanCost'
+import type { ChannelId, SignalId } from './domain/messageRules'
+import { reviewPermissions, type PermissionAnswer, type PermissionId } from './domain/permissions'
 import { buildVerdict } from './domain/verdict'
-import { DEMO_CHANNEL, DEMO_COST, DEMO_MESSAGE, DEMO_PERMISSIONS } from './content/demo'
+import { COST_EXAMPLE, MESSAGE_EXAMPLE, MESSAGE_EXAMPLE_CHANNEL } from './content/demo'
 import { HTML_LANG, LangContext, tr, type Lang } from './i18n'
 import { SiteHeader } from './components/SiteHeader'
 import { Hero } from './components/Hero'
@@ -21,7 +22,6 @@ import { HelpSection } from './components/HelpSection'
 import { PrivacySection } from './components/PrivacySection'
 import { TeamSection } from './components/TeamSection'
 import { SiteFooter } from './components/SiteFooter'
-import { SparkIcon } from './components/ui'
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('bn')
@@ -30,11 +30,18 @@ export default function App() {
   const [checklist, setChecklist] = useState<SignalId[]>([])
   const [answers, setAnswers] = useState<Partial<Record<PermissionId, PermissionAnswer>>>({})
   const [costInput, setCostInput] = useState<LoanCostInput>(EMPTY_LOAN_COST_INPUT)
-  const [demoLoaded, setDemoLoaded] = useState(false)
+  // The two examples are tracked separately: they are different scenarios.
+  const [messageExample, setMessageExample] = useState(false)
+  const [costExample, setCostExample] = useState(false)
 
   useEffect(() => {
     document.documentElement.lang = HTML_LANG[lang]
   }, [lang])
+
+  // Keep the fictional message in the language on screen while it is untouched.
+  useEffect(() => {
+    if (messageExample) setText(MESSAGE_EXAMPLE[lang])
+  }, [lang, messageExample])
 
   const analysis = useMemo(
     () => analyzeMessage({ text, channel, checklist, lang }),
@@ -51,19 +58,19 @@ export default function App() {
     document.getElementById('check-message')?.scrollIntoView({ block: 'start' })
   }, [])
 
-  /** Fills the fictional message, the ৳5,000 scenario and the demo permissions. */
+  /** Fills the fictional message and the cost scenario — each clearly labelled. */
   const loadExample = useCallback(() => {
-    setText(DEMO_MESSAGE[lang])
-    setChannel(DEMO_CHANNEL)
-    setChecklist([])
-    setAnswers(DEMO_PERMISSIONS)
-    setCostInput(DEMO_COST)
-    setDemoLoaded(true)
+    setText(MESSAGE_EXAMPLE[lang])
+    setChannel(MESSAGE_EXAMPLE_CHANNEL)
+    setCostInput(COST_EXAMPLE)
+    setMessageExample(true)
+    setCostExample(true)
     scrollToCheck()
   }, [lang, scrollToCheck])
 
   const fillCostExample = useCallback(() => {
-    setCostInput(DEMO_COST)
+    setCostInput(COST_EXAMPLE)
+    setCostExample(true)
   }, [])
 
   const clearAll = useCallback(() => {
@@ -72,7 +79,8 @@ export default function App() {
     setChecklist([])
     setAnswers({})
     setCostInput(EMPTY_LOAN_COST_INPUT)
-    setDemoLoaded(false)
+    setMessageExample(false)
+    setCostExample(false)
     scrollToCheck()
   }, [scrollToCheck])
 
@@ -99,7 +107,13 @@ export default function App() {
   }, [])
 
   const setCostField = useCallback((field: LoanField, value: string) => {
+    setCostExample(false)
     setCostInput((current) => ({ ...current, [field]: value }))
+  }, [])
+
+  const setFeeToggle = useCallback((value: boolean) => {
+    setCostExample(false)
+    setCostInput((current) => ({ ...current, feeDeductedFromPromised: value }))
   }, [])
 
   return (
@@ -113,29 +127,15 @@ export default function App() {
       <main>
         <Hero onTryExample={loadExample} />
 
-        {demoLoaded ? (
-          <div className="wrap">
-            <p className="privacy-note" role="status">
-              <SparkIcon size={15} />
-              <span>
-                {tr(
-                  lang,
-                  'নমুনা তথ্য বসানো হয়েছে — বার্তাটি কাল্পনিক এবং ঋণের অঙ্কগুলো ৳৫,০০০ উদাহরণ থেকে নেওয়া। নিজের তথ্য দিয়ে বদলে দেখতে পারেন।',
-                  'Example data is filled in — the message is fictional and the numbers come from the ৳5,000 scenario. Replace them with your own to compare.',
-                )}
-              </span>
-            </p>
-          </div>
-        ) : null}
-
         <MessageChecker
           text={text}
           channel={channel}
           checklist={checklist}
           result={analysis}
+          messageExample={messageExample}
           onText={(value) => {
             setText(value)
-            setDemoLoaded(false)
+            setMessageExample(false)
           }}
           onChannel={setChannel}
           onChecklist={toggleChecklist}
@@ -154,8 +154,9 @@ export default function App() {
         <CostCalculator
           input={costInput}
           result={cost}
+          exampleLoaded={costExample}
           onChange={setCostField}
-          onFeeToggle={(value) => setCostInput((current) => ({ ...current, feeDeductedFromPromised: value }))}
+          onFeeToggle={setFeeToggle}
           onTryExample={fillCostExample}
         />
 

@@ -21,7 +21,7 @@ npm run dev        # http://localhost:5173
 Tests and a production build:
 
 ```bash
-npm test           # vitest, 58 tests
+npm test           # vitest, 63 tests
 npm run build      # tsc -b && vite build → dist/
 npm run preview    # serve the production build
 ```
@@ -58,9 +58,22 @@ npx cloudflared tunnel --url http://localhost:4322
 | 4. Result | — | Lower Observed Risk / Caution / High-Risk Pattern, observed reasons, missing information, next steps |
 | 5. Help | — | What to do when money is demanded through threats, with official contacts |
 
+Steps 2 and 3 are optional. The message result appears directly under the message box — about 140 px below it on a phone — so it is visible without scrolling past the optional checks.
+
 The message check is the main entry point and works **on its own** — no permissions, no loan amounts. An empty checker shows a neutral "এখনো যাচাই শুরু হয়নি" state, and every result states plainly that it reflects observed signals and cannot verify a lender.
 
-The fictional example (the **Try an example** button): ৳5,000 promised, ৳750 deducted upfront, ৳5,000 repaid after 7 days → **৳4,250 received, ৳750 cost, 17.6% for the week, about 920% simple annualised**.
+The message result is a compact scan card: risk level, up to three observed reasons with the words that matched, and one next step. The longer explanation sits behind **“কেন এই ফলাফল? / Why this result?”**, and permissions plus the true-cost calculator are labelled optional follow-up checks.
+
+### Two examples, deliberately different
+
+**Try an example** fills two clearly labelled scenarios that must never be read as one transaction:
+
+| | Label | Scenario |
+| --- | --- | --- |
+| Message | *Fictional message example* | An offer that asks for ৳750 as a **separate payment before disbursement** — shown to demonstrate the upfront-payment warning |
+| Cost | *Cost example — fee deducted from loan* | ৳5,000 approved → ৳750 deducted → ৳4,250 received → ৳5,000 repaid after 7 days |
+
+The cost example gives **৳750 total cost, 17.6% over seven days, about 920% simple annualised**. Both labels and the note explaining the difference appear in Bangla and English, and a regression test asserts the cost example raises no cash-first warning while the message example does.
 
 ### Rules, in the open
 
@@ -110,7 +123,7 @@ src/
     permissions.ts         permission weights, review, unknown vs none-observed
     loanCost.ts            validation + the four formulas
     verdict.ts             combines the checks, tracks missing information
-    *.test.ts              58 tests
+    *.test.ts              63 tests
   content/                 fictional demo message, scenario numbers, hints
   components/              presentation only (Preact + JSX, ~80 kB bundle)
   i18n.ts                  Bangla-first strings, English mirror

@@ -3,18 +3,29 @@ import { analyzeMessage } from '../domain/analyzeMessage'
 import { formatMoney, formatPercent } from '../domain/digits'
 import { reviewLoanCost } from '../domain/loanCost'
 import { tr, useLang } from '../i18n'
-import { DEMO_CHANNEL, DEMO_COST, DEMO_MESSAGE } from '../content/demo'
+import {
+  COST_EXAMPLE,
+  COST_EXAMPLE_LABEL,
+  COST_EXAMPLE_STEP_LABEL,
+  COST_EXAMPLE_STEPS,
+  EXAMPLES_DIFFER_NOTE,
+  MESSAGE_EXAMPLE,
+  MESSAGE_EXAMPLE_CHANNEL,
+  MESSAGE_EXAMPLE_LABEL,
+} from '../content/demo'
 import { HighlightedText } from './HighlightedText'
-import { CheckIcon, ClockIcon, LockIcon, LevelBadge } from './ui'
+import { CheckIcon, ClockIcon, LevelBadge, LockIcon } from './ui'
 
 export function Hero({ onTryExample }: { onTryExample: () => void }) {
   const lang = useLang()
 
   const preview = useMemo(() => {
-    const text = DEMO_MESSAGE[lang]
-    const analysis = analyzeMessage({ text, channel: DEMO_CHANNEL, lang })
-    const cost = reviewLoanCost(DEMO_COST)
-    return { text, analysis, cost }
+    const text = MESSAGE_EXAMPLE[lang]
+    return {
+      text,
+      analysis: analyzeMessage({ text, channel: MESSAGE_EXAMPLE_CHANNEL, lang }),
+      cost: reviewLoanCost(COST_EXAMPLE),
+    }
   }, [lang])
 
   return (
@@ -54,7 +65,7 @@ export function Hero({ onTryExample }: { onTryExample: () => void }) {
             </li>
             <li>
               <LockIcon size={15} />
-              {tr(lang, 'কিছুই কোথাও পাঠানো হয় না', 'Nothing is sent anywhere')}
+              {tr(lang, 'আপনার বার্তা এই ব্রাউজারেই যাচাই হয়', 'Your message is checked in this browser')}
             </li>
             <li>
               <CheckIcon size={15} />
@@ -63,45 +74,59 @@ export function Hero({ onTryExample }: { onTryExample: () => void }) {
           </ul>
         </div>
 
-        <aside className="preview" aria-label={tr(lang, 'উদাহরণের ফলাফল', 'Example result')}>
-          <div className="preview-head">
-            <span>{tr(lang, 'একটি নমুনা বার্তা', 'A sample message')}</span>
-            <span>{tr(lang, 'যাচাই চলছে', 'Result')}</span>
+        <aside className="preview" aria-label={tr(lang, 'দুটি আলাদা উদাহরণ', 'Two separate examples')}>
+          {/* Example 1 — the fictional message, used for the upfront-payment warning */}
+          <div className="preview-card">
+            <div className="preview-head">
+              <span className="example-label">{MESSAGE_EXAMPLE_LABEL[lang]}</span>
+              <LevelBadge level={preview.analysis.level} />
+            </div>
+
+            <p className="preview-msg" lang={lang === 'bn' ? 'bn' : 'en'}>
+              <HighlightedText text={preview.text} ranges={preview.analysis.highlights} />
+            </p>
+
+            <p className="preview-note">
+              {tr(
+                lang,
+                'এই বার্তাটি লোন ছাড়ার আগে আলাদা করে ৭৫০ টাকা পাঠাতে বলছে — সেটাই এখানে চিহ্নিত ঝুঁকি।',
+                'This message asks for a separate ৳750 payment before the loan is released — that is the risk being flagged.',
+              )}
+            </p>
           </div>
 
-          <p className="preview-msg" lang={lang === 'bn' ? 'bn' : 'en'}>
-            <HighlightedText text={preview.text} ranges={preview.analysis.highlights} />
-          </p>
+          {/* Example 2 — the cost calculation, with the fee deducted from the loan */}
+          <div className="preview-card">
+            <div className="preview-head">
+              <span className="example-label">{COST_EXAMPLE_LABEL[lang]}</span>
+            </div>
 
-          <div className="preview-verdict">
-            <LevelBadge level={preview.analysis.level} />
-            <span style={{ fontWeight: 500, fontSize: '0.82rem' }}>
-              {tr(lang, 'যা পাওয়া গেল', 'what we found')}
-            </span>
+            <ol className="seq">
+              {COST_EXAMPLE_STEPS.map((step) => (
+                <li key={step.key} className={`seq-step seq-step--${step.key}`}>
+                  <span>{COST_EXAMPLE_STEP_LABEL[step.key][lang]}</span>
+                  <b>{formatMoney(step.amount, lang)}</b>
+                </li>
+              ))}
+            </ol>
+
+            <div className="preview-figures">
+              <div className="figure">
+                <b>{formatMoney(preview.cost.totalCost ?? 0, lang)}</b>
+                <span>{tr(lang, 'মোট খরচ', 'total cost')}</span>
+              </div>
+              <div className="figure">
+                <b>{formatPercent(preview.cost.periodCostPercent ?? 0, 1, lang)}</b>
+                <span>{tr(lang, '৭ দিনে', 'in 7 days')}</span>
+              </div>
+              <div className="figure">
+                <b>~{formatPercent(preview.cost.annualizedPercent ?? 0, 0, lang)}</b>
+                <span>{tr(lang, 'বছরে (সরল)', 'per year (simple)')}</span>
+              </div>
+            </div>
           </div>
 
-          <div className="preview-figures">
-            <div className="figure">
-              <b>{formatMoney(preview.cost.actualReceived ?? 0, lang)}</b>
-              <span>{tr(lang, 'হাতে আসে', 'cash received')}</span>
-            </div>
-            <div className="figure">
-              <b>{formatPercent(preview.cost.periodCostPercent ?? 0, 1, lang)}</b>
-              <span>{tr(lang, '৭ দিনের খরচ', 'cost in 7 days')}</span>
-            </div>
-            <div className="figure">
-              <b>~{formatPercent(preview.cost.annualizedPercent ?? 0, 0, lang)}</b>
-              <span>{tr(lang, 'বছরে (সরল)', 'per year (simple)')}</span>
-            </div>
-          </div>
-
-          <p className="preview-note">
-            {tr(
-              lang,
-              'নমুনা অঙ্ক: ৳৫,০০০ অনুমোদিত, ৳৭৫০ আগেই কাটা, ৭ দিন পরে ৳৫,০০০ ফেরত।',
-              'Sample figures: ৳5,000 approved, ৳750 deducted first, ৳5,000 repaid after 7 days.',
-            )}
-          </p>
+          <p className="preview-note preview-note--split">{EXAMPLES_DIFFER_NOTE[lang]}</p>
         </aside>
       </div>
     </section>

@@ -25,8 +25,8 @@ const SIGNAL_COPY: Record<SignalId, SignalCopy> = {
     label: { bn: 'আগে টাকা চাওয়া', en: 'Money demanded upfront' },
     explain: (phrase, lang) =>
       lang === 'bn'
-        ? `বার্তাটি ঋণ দেওয়ার আগেই টাকা পাঠাতে বলছে ${q(phrase, lang)}। বৈধ ঋণদাতা অনুমোদিত ঋণের টাকা থেকে ফি কেটে নেয় — আলাদা করে আগে টাকা পাঠাতে বলে না।`
-        : `The offer asks you to send money before any loan is disbursed — the wording that matched is ${q(phrase, lang)}. A licensed lender deducts its fee from the approved amount instead of asking you to pay in advance.`,
+        ? `বার্তাটি লোন ছাড়ার আগেই আলাদা করে টাকা পাঠাতে বলছে — ${q(phrase, lang)}। লোন পাওয়ার আগে আলাদা পেমেন্ট চাওয়া ঋণ প্রতারণার সবচেয়ে সাধারণ ধরন। আগে ঋণদাতার অনুমোদন যাচাই করুন, এবং কোনো ফি অনুমোদিত লোনের টাকা থেকেই কাটা হবে কিনা তা লিখিতভাবে নিশ্চিত করুন।`
+        : `The message asks you to send money as a separate payment before the loan is released — ${q(phrase, lang)}. Payment before disbursement is the most common form of loan fraud. Verify the lender’s licence first, and get it confirmed in writing that any fee is deducted from the approved loan.`,
   },
   credentialRequest: {
     label: { bn: 'OTP / PIN চাওয়া', en: 'OTP or PIN requested' },

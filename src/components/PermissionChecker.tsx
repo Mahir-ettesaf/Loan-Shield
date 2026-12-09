@@ -55,6 +55,7 @@ export function PermissionChecker({
       <div className="wrap">
         <StepHead
           step={2}
+          optional
           title={tr(lang, 'অ্যাপটি কী কী অনুমতি চাইছে?', 'What does the app ask for?')}
           hint={tr(
             lang,

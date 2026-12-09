@@ -64,7 +64,22 @@ describe('English message signals', () => {
 
   it('writes an English summary when asked in English', () => {
     const result = analyzeMessage({ text, lang: 'en' })
-    expect(result.summary).toMatch(/send money before any loan is disbursed/i)
+    expect(result.summary).toMatch(/separate payment before the loan is released/i)
+    // Specific explanation followed by a verification step, not a blanket claim.
+    expect(result.summary).toMatch(/verify the lender/i)
+    expect(result.summary).toMatch(/in writing/i)
+  })
+
+  it('names the separate payment and asks for written confirmation in Bangla too', () => {
+    const result = analyzeMessage({
+      text: 'লোন ছাড়ার আগে ৭৫০ টাকা ফি আগে বিকাশে পাঠান, ১০ মিনিটের মধ্যে।',
+      lang: 'bn',
+    })
+
+    expect(result.summary).toContain('আলাদা করে টাকা পাঠাতে')
+    expect(result.summary).toContain('লিখিতভাবে')
+    // The old blanket claim about licensed lenders must be gone.
+    expect(result.summary).not.toContain('বৈধ ঋণদাতা অনুমোদিত ঋণের টাকা থেকে ফি কেটে নেয়')
   })
 })
 

@@ -4,26 +4,31 @@ import { CheckIcon, LockIcon, SectionHeading } from './ui'
 export function PrivacySection() {
   const lang = useLang()
 
+  /**
+   * These claims match what the deployed build actually does: three same-origin
+   * requests (document, stylesheet, script) and nothing else — no web fonts,
+   * no CDNs, no analytics, no service worker.
+   */
   const points: Array<Record<'bn' | 'en', string>> = [
     {
-      bn: 'যা লিখছেন তা শুধু আপনার ব্রাউজারের মেমরিতে থাকে। কোনো সার্ভারে পাঠানো হয় না, কোথাও সংরক্ষণ করা হয় না, কোনো অ্যাকাউন্ট লাগে না।',
-      en: 'What you type stays in your browser’s memory. It is not uploaded, not stored and needs no account.',
+      bn: 'আপনার বার্তা এই ব্রাউজারেই যাচাই হয় — কোনো সার্ভারে পাঠানো হয় না, কোথাও সংরক্ষণ করা হয় না, কোনো অ্যাকাউন্ট লাগে না।',
+      en: 'Your message is checked in this browser — it is not uploaded, not stored, and needs no account.',
     },
     {
       bn: 'বার্তায় থাকা কোনো লিংক আমরা খুলি না বা যাচাই করি না — লিংক আছে কি নেই, শুধু লেখা হিসেবে দেখি।',
       en: 'We never open or verify a link found in a message — we only read whether one is present, as text.',
     },
     {
-      bn: 'কোনো ট্র্যাকার, বিজ্ঞাপন বা বিশ্লেষণ স্ক্রিপ্ট নেই, তৃতীয় পক্ষের কোনো স্ক্রিপ্টও নেই। শুধু লেখার ফন্টটি Google Fonts থেকে আসে — সেটি ব্লক করলেও সাইট ঠিকঠাক চলে।',
-      en: 'No trackers, no ads, no analytics scripts and no third-party scripts. Only the typeface comes from Google Fonts, and the site still works if that request is blocked.',
+      bn: 'কোনো ট্র্যাকার, বিজ্ঞাপন, অ্যানালিটিক্স বা তৃতীয় পক্ষের স্ক্রিপ্ট নেই। এই পাতাটি শুধু নিজের তিনটি ফাইল লোড করে — একটি HTML, একটি CSS, একটি JavaScript। কোনো ওয়েব ফন্টও লোড হয় না; লেখা আপনার ফোনে বা কম্পিউটারে থাকা ফন্টে দেখা যায়।',
+      en: 'No trackers, no ads, no analytics, no third-party scripts. The page loads only its own three files — one HTML, one CSS, one JavaScript. No web fonts are fetched either; text renders in the fonts already on your device.',
     },
     {
       bn: 'ট্যাব বন্ধ করলে বা “সব মুছে আবার শুরু করুন” চাপলে সব উত্তর সাথে সাথে মুছে যায়।',
       en: 'Close the tab or press “Clear and start again” and every answer is gone immediately.',
     },
     {
-      bn: 'এটি অফলাইনেও চলে; ধীর ইন্টারনেট আর কম দামের ফোনেও কাজ করে।',
-      en: 'It keeps working offline; it is built for slow connections and low-cost phones.',
+      bn: 'ধীর ইন্টারনেট আর কম দামের ফোনের জন্য হালকা। তবে এটি সম্পূর্ণ অফলাইনে চলে না — প্রথমবার পাতাটি লোড হওয়া দরকার।',
+      en: 'Light on slow connections and low-cost phones. It does not run fully offline, though — the page has to load once.',
     },
   ]
 
