@@ -74,38 +74,3 @@ export function buildVerdict({ message, permissions, cost }: VerdictInput): Over
 
   return { level, areas, missing, heldBack, untouched }
 }
-
-/**
- * Reasons actually observed, as keys the UI turns into sentences.
- * Never includes guesses about apps or lenders by name.
- */
-export function observedReasons(
-  message: MessageAnalysis | null,
-  permissions: PermissionReview,
-  cost: LoanCostResult,
-): Array<{ area: MissingArea; key: string }> {
-  const reasons: Array<{ area: MissingArea; key: string }> = []
-
-  for (const finding of message?.findings ?? []) {
-    reasons.push({ area: 'message', key: finding.id })
-  }
-  if (message?.channel) {
-    reasons.push({ area: 'message', key: `channel:${message.channel}` })
-  }
-
-  for (const id of permissions.granted) {
-    reasons.push({ area: 'permissions', key: id })
-  }
-  for (const id of permissions.notChecked) {
-    reasons.push({ area: 'permissions', key: `notChecked:${id}` })
-  }
-
-  if (cost.ok && cost.periodCostPercent !== null) {
-    reasons.push({ area: 'cost', key: 'periodCost' })
-  }
-  if (cost.cashFirstWarning) {
-    reasons.push({ area: 'cost', key: 'cashFirst' })
-  }
-
-  return reasons
-}

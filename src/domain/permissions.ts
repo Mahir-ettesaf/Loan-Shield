@@ -150,6 +150,10 @@ export function reviewPermissions(
     if (score >= HIGH_THRESHOLD) level = 'high'
     else if (score >= CAUTION_THRESHOLD) level = 'caution'
     else level = 'lower'
+
+    // A light permission alone is not a finding of safety while the rest of
+    // the list is still unknown.
+    if (level === 'lower' && unknown.length > 0) level = 'caution'
   } else if (noneObserved.length === PERMISSION_IDS.length) {
     status = 'noneObserved'
     level = 'lower'

@@ -1,4 +1,4 @@
-import { formatMoney, formatPercent } from '../domain/digits'
+import { formatMoney, formatNumber, formatPercent } from '../domain/digits'
 import type { CostErrorCode, LoanCostInput, LoanCostResult, LoanField } from '../domain/loanCost'
 import { tr, useLang } from '../i18n'
 import { AlertTriangleIcon, StepHead } from './ui'
@@ -119,7 +119,7 @@ export function CostCalculator({
             })}
           </div>
 
-          <p className="text-muted" style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: 10 }}>
+          <p style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: 10 }}>
             {tr(
               lang,
               'টাকা পাঠানো হয়নি বা কোথাও জমা হয়নি — শুধু সংখ্যা লিখছেন।',
@@ -169,11 +169,9 @@ export function CostCalculator({
                 </div>
                 <div className="cost-row cost-row--strong">
                   <span>
-                    {tr(
-                      lang,
-                      `${input.loanDays || '?'} দিনের খরচ`,
-                      `Cost for the ${input.loanDays || '?'} days`,
-                    )}
+                    {formatNumber(result.values.loanDays ?? 0, 0, lang)}{
+                      lang === 'bn' ? ' দিনের খরচ' : ' days of cost'
+                    }
                   </span>
                   <b>{formatPercent(result.periodCostPercent ?? 0, 1, lang)}</b>
                 </div>

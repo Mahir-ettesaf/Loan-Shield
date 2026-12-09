@@ -19,7 +19,7 @@ npm run dev        # http://localhost:5173
 Tests and a production build:
 
 ```bash
-npm test           # vitest, 50 tests
+npm test           # vitest, 51 tests
 npm run build      # tsc -b && vite build  → dist/
 npm run preview    # serve the production build on http://localhost:4173
 ```
@@ -86,7 +86,7 @@ src/
     permissions.ts         permission weights, review, unknown vs none-observed
     loanCost.ts            validation + the four formulas
     verdict.ts             combines the three checks, tracks missing information
-    *.test.ts              50 tests
+    *.test.ts              51 tests
   content/                 demo message, scenario numbers, checklist hints
   components/              presentation only
   i18n.ts                  Bangla-first strings, English mirror

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { analyzeMessage } from './analyzeMessage'
 import { EMPTY_LOAN_COST_INPUT, reviewLoanCost } from './loanCost'
 import { PERMISSION_IDS, reviewPermissions, type PermissionAnswer, type PermissionId } from './permissions'
-import { buildVerdict, observedReasons } from './verdict'
+import { buildVerdict } from './verdict'
 
 const allNone = Object.fromEntries(
   PERMISSION_IDS.map((id) => [id, 'noneObserved' as PermissionAnswer]),
@@ -70,19 +70,17 @@ describe('overall verdict', () => {
     )
   })
 
-  it('lists the observed reasons without naming any app or lender', () => {
+  it('exposes the observed reasons without naming any app or lender', () => {
     const message = analyzeMessage({ text: demoText, channel: 'whatsapp', lang: 'bn' })
-    const reasons = observedReasons(
-      message,
-      reviewPermissions({ contacts: 'granted' }),
-      reviewLoanCost(showcaseCost),
-    )
+    const permissions = reviewPermissions({ contacts: 'granted' })
+    const cost = reviewLoanCost(showcaseCost)
 
-    const keys = reasons.map((reason) => reason.key)
-    expect(keys).toEqual(
-      expect.arrayContaining(['upfrontPayment', 'instantApproval', 'urgency', 'contacts', 'cashFirst']),
+    expect(message.findings.map((finding) => finding.id)).toEqual(
+      expect.arrayContaining(['upfrontPayment', 'instantApproval', 'urgency']),
     )
-    expect(keys).toContain('channel:whatsapp')
+    expect(message.channel).toBe('whatsapp')
+    expect(permissions.granted).toEqual(['contacts'])
+    expect(cost.cashFirstWarning).toBe(true)
   })
 
   it('is cautious before anything is entered', () => {

@@ -138,7 +138,6 @@ export const CallIcon = ({ size = 16 }: IconProps) => (
 
 export interface LevelMeta {
   label: Record<'bn' | 'en', string>
-  short: Record<'bn' | 'en', string>
   className: string
   Icon: (props: IconProps) => JSX.Element
 }
@@ -146,19 +145,16 @@ export interface LevelMeta {
 export const LEVEL_META: Record<RiskLevel, LevelMeta> = {
   lower: {
     label: { bn: 'কম দেখা যাওয়া ঝুঁকি', en: 'Lower Observed Risk' },
-    short: { bn: 'কম ঝুঁকি', en: 'Lower risk' },
     className: 'lower',
     Icon: ShieldCheckIcon,
   },
   caution: {
     label: { bn: 'সতর্ক থাকুন', en: 'Caution' },
-    short: { bn: 'সতর্কতা', en: 'Caution' },
     className: 'caution',
     Icon: AlertTriangleIcon,
   },
   high: {
     label: { bn: 'উচ্চ-ঝুঁকির ধরন', en: 'High-Risk Pattern' },
-    short: { bn: 'উচ্চ ঝুঁকি', en: 'High risk' },
     className: 'high',
     Icon: OctagonAlertIcon,
   },

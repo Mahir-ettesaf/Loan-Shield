@@ -14,8 +14,8 @@ export function PrivacySection() {
       en: 'We never open or verify a link found in a message — we only read whether one is present, as text.',
     },
     {
-      bn: 'কোনো ট্র্যাকার, বিজ্ঞাপন বা বিশ্লেষণ স্ক্রিপ্ট নেই। তৃতীয় পক্ষের কোনো কোড নেই।',
-      en: 'No trackers, no ads, no analytics scripts, no third-party code.',
+      bn: 'কোনো ট্র্যাকার, বিজ্ঞাপন বা বিশ্লেষণ স্ক্রিপ্ট নেই, তৃতীয় পক্ষের কোনো স্ক্রিপ্টও নেই। শুধু লেখার ফন্টটি Google Fonts থেকে আসে — সেটি ব্লক করলেও সাইট ঠিকঠাক চলে।',
+      en: 'No trackers, no ads, no analytics scripts and no third-party scripts. Only the typeface comes from Google Fonts, and the site still works if that request is blocked.',
     },
     {
       bn: 'ট্যাব বন্ধ করলে বা “সব মুছে আবার শুরু করুন” চাপলে সব উত্তর সাথে সাথে মুছে যায়।',

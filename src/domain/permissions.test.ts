@@ -21,6 +21,13 @@ describe('permission review', () => {
     expect(review.score).toBe(30)
   })
 
+  it('does not call one light permission safe while the rest are unknown', () => {
+    const review = reviewPermissions({ location: 'granted' })
+    expect(review.score).toBe(15)
+    expect(review.level).toBe('caution')
+    expect(review.unknown.length).toBeGreaterThan(0)
+  })
+
   it('reports lower risk only when every permission was actually checked', () => {
     const review = reviewPermissions(all('noneObserved'))
     expect(review.status).toBe('noneObserved')

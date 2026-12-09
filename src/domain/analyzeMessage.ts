@@ -9,7 +9,6 @@
 import { atLeast, type Lang, type RiskLevel } from './types'
 import {
   CAUTION_THRESHOLD,
-  CHANNEL_RULES,
   HIGH_THRESHOLD,
   MIN_WORDS_FOR_LOWER_RISK,
   SIGNAL_RULES,
@@ -167,14 +166,4 @@ export function analyzeMessage(input: AnalyzeMessageInput): MessageAnalysis {
     summary,
     highlights: mergeRanges(highlights),
   }
-}
-
-/** True when the channel alone is a reason worth listing in the result. */
-export function channelIsReason(channel: ChannelId | null): boolean {
-  if (!channel) return false
-  return channelWeight(channel) >= CAUTION_THRESHOLD - 10
-}
-
-export function channelWeightOf(channel: ChannelId): number {
-  return CHANNEL_RULES.find((rule) => rule.id === channel)?.weight ?? 0
 }

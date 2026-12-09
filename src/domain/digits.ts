@@ -47,11 +47,6 @@ export function parseNumericInput(raw: string | number | null | undefined): numb
   return Number.isFinite(value) ? value : null
 }
 
-/** True when the raw string contains at least one digit (Bangla or English). */
-export function hasDigit(raw: string): boolean {
-  return /[0-9০-৯]/.test(raw)
-}
-
 function groupThousands(value: string): string {
   const [whole, fraction] = value.split('.')
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')

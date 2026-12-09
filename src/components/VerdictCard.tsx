@@ -197,7 +197,7 @@ export function VerdictCard({
                   </div>
                 ) : null}
 
-                {verdict.missing.length === 3 && message.findings.length === 0 ? (
+                {verdict.untouched ? (
                   <p style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
                     {tr(
                       lang,
