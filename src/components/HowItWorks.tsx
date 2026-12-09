@@ -1,34 +1,69 @@
+import type { JSX } from 'preact'
 import { tr, useLang } from '../i18n'
-import { SectionHeading } from './ui'
+import { ArrowRightIcon, CoinsIcon, MessageIcon, SectionHeading, ShieldCheckIcon, UsersIcon } from './ui'
 
-const STEPS: Array<Record<'bn' | 'en', string>> = [
+type Tone = 'mint' | 'sky' | 'lavender' | 'periwinkle' | 'peach'
+
+const STEPS: Array<{
+  tone: Tone
+  Icon: (props: { size?: number }) => JSX.Element
+  title: Record<'bn' | 'en', string>
+  body: Record<'bn' | 'en', string>
+}> = [
   {
-    bn: 'বার্তাটি পেস্ট করুন — SMS, WhatsApp, ফেসবুক বিজ্ঞাপন যা-ই হোক। লেখা পেস্ট করতে না পারলে চেকলিস্টে টিক দিন।',
-    en: 'Paste the message — SMS, WhatsApp or a Facebook ad. If you cannot paste, tick the checklist instead.',
+    tone: 'mint',
+    Icon: MessageIcon,
+    title: { bn: 'বার্তা', en: 'Message' },
+    body: {
+      bn: 'SMS, WhatsApp বা বিজ্ঞাপনের লেখা পেস্ট করুন — অথবা লেখা পেস্ট করতে না পারলে চেকলিস্টে টিক দিন।',
+      en: 'Paste the SMS, WhatsApp text or ad — or tick the checklist if you cannot paste.',
+    },
   },
   {
-    bn: 'অ্যাপটি কী কী অনুমতি চাইছে জানান: কনটাক্ট, SMS, ছবি, কল লগ, লোকেশন, ক্যামেরা বা মাইক্রোফোন।',
-    en: 'Say what the app asks for: contacts, SMS, photos, call logs, location, camera or microphone.',
+    tone: 'sky',
+    Icon: UsersIcon,
+    title: { bn: 'অনুমতি', en: 'Permissions' },
+    body: {
+      bn: 'অ্যাপটি কনটাক্ট, SMS, ছবি, কল লগ, লোকেশন, ক্যামেরা বা মাইক চাইছে কিনা জানান।',
+      en: 'Say whether the app asks for contacts, SMS, photos, call logs, location, camera or mic.',
+    },
   },
   {
-    bn: 'ঋণের চারটি সংখ্যা দিন — অনুমোদিত অঙ্ক, আগে কাটা টাকা, মোট ফেরত এবং মেয়াদ।',
-    en: 'Give the four loan numbers — promised amount, upfront deduction, total repayment and duration.',
+    tone: 'lavender',
+    Icon: CoinsIcon,
+    title: { bn: 'খরচ', en: 'Cost' },
+    body: {
+      bn: 'অনুমোদিত অঙ্ক, কেটে নেওয়া ফি, মোট ফেরত আর মেয়াদ দিন — আসল খরচ বেরিয়ে আসবে।',
+      en: 'Enter the approved amount, the fee taken, the total repaid and the period — the real cost falls out.',
+    },
   },
   {
-    bn: 'একটি ফলাফল পান: কম দেখা যাওয়া ঝুঁকি, সতর্কতা বা উচ্চ-ঝুঁকির ধরন — সাথে কারণগুলোর তালিকা।',
-    en: 'Get one result: Lower Observed Risk, Caution or High-Risk Pattern — with the reasons listed.',
+    tone: 'periwinkle',
+    Icon: ShieldCheckIcon,
+    title: { bn: 'ফলাফল', en: 'Result' },
+    body: {
+      bn: 'একটি পাঠযোগ্য ফলাফল: কম দেখা যাওয়া ঝুঁকি, সতর্কতা বা উচ্চ-ঝুঁকির ধরন — সাথে কারণ।',
+      en: 'One readable result: Lower Observed Risk, Caution or High-Risk Pattern — with the reasons.',
+    },
   },
   {
-    bn: 'পরের ধাপ দেখুন — ঋণদাতা যাচাই, শর্ত লিখে নেওয়া, এবং চাপে পড়লে কোথায় সাহায্য নেবেন।',
-    en: 'Follow the next steps — verify the lender, get the terms in writing, and know where to get help.',
+    tone: 'peach',
+    Icon: ArrowRightIcon,
+    title: { bn: 'পরের ধাপ', en: 'Next steps' },
+    body: {
+      bn: 'ঋণদাতা যাচাই করুন, শর্ত লিখিতভাবে নিন, আর চাপে পড়লে কোথায় সাহায্য নেবেন জেনে রাখুন।',
+      en: 'Verify the lender, get the terms in writing, and know where to get help if pressure starts.',
+    },
   },
 ]
+
+const NUMERALS = ['১', '২', '৩', '৪', '৫']
 
 export function HowItWorks() {
   const lang = useLang()
 
   return (
-    <section className="section" id="how-it-works" aria-labelledby="how-title">
+    <section className="section section--how" id="how-it-works" aria-labelledby="how-title">
       <div className="wrap">
         <SectionHeading
           eyebrow={tr(lang, 'পাঁচ ধাপ', 'Five steps')}
@@ -36,24 +71,24 @@ export function HowItWorks() {
           id="how-title"
           intro={tr(
             lang,
-            'পুরো যাচাইটি আপনার ব্রাউজারেই চলে। কোনো সার্ভার নেই, কোনো কৃত্রিম বুদ্ধিমত্তার সেবা নেই — শুধু পড়া যায় এমন নিয়ম, যাতে ফলাফলের কারণ ব্যাখ্যা করা যায়।',
-            'The whole check runs inside your browser. There is no server and no cloud AI — only readable rules, so every result can be explained.',
+            'পুরো যাচাই আপনার ব্রাউজারেই চলে — কোনো সার্ভার নেই, কোনো ক্লাউড এআই নেই। নিয়মগুলো পড়া যায়, তাই প্রতিটি ফলাফলের কারণ ব্যাখ্যা করা সম্ভব।',
+            'The whole check runs in your browser — no server, no cloud AI. The rules are readable, so every result can be explained.',
           )}
         />
 
-        <ol className="flow">
+        <ol className="steps">
           {STEPS.map((step, index) => (
-            <li key={index}>
-              <b>
-                {tr(lang, ['বার্তা', 'অনুমতি', 'খরচ', 'ফলাফল', 'পরের ধাপ'][index], [
-                  'Message',
-                  'Permissions',
-                  'Cost',
-                  'Result',
-                  'Next steps',
-                ][index])}
-              </b>
-              {step[lang]}
+            <li className={`step-card step-card--${step.tone}`} key={step.tone}>
+              <div className="step-card__top">
+                <span className="step-card__num" aria-hidden="true">
+                  {lang === 'bn' ? NUMERALS[index] : index + 1}
+                </span>
+                <span className="step-card__icon" aria-hidden="true">
+                  <step.Icon size={19} />
+                </span>
+              </div>
+              <h3>{step.title[lang]}</h3>
+              <p>{step.body[lang]}</p>
             </li>
           ))}
         </ol>

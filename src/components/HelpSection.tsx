@@ -1,28 +1,28 @@
 import { tr, useLang } from '../i18n'
-import { AlertTriangleIcon, PhoneIcon, SectionHeading } from './ui'
+import { ArrowRightIcon, PhoneIcon, SectionHeading } from './ui'
 
 /**
- * Official contacts and verification links, checked against government sources
- * before publishing (December 2026):
+ * Official contacts, checked against government sources in December 2026:
+ *  999                                  — national emergency service
+ *  16236 / bb.cipc@bb.org.bd            — Bangladesh Bank, Customer Interest Protection Centre
+ *  01320-010148 / cyber@police.gov.bd   — CID Cyber Police Centre (cid.gov.bd/public/cpc)
+ *  bb.org.bd/en/index.php/financialactivity/bankfi      — licensed banks and finance companies
+ *  bb.org.bd/fnansys/paymentsys/mfs_provider.pdf        — licensed MFS providers
  *
- *  999                        — national emergency service (bb.org.bd hotline list)
- *  16236 / bb.cipc@bb.org.bd  — Bangladesh Bank, Customer Interest Protection Centre
- *  01320-010148 / cyber@police.gov.bd — CID Cyber Police Centre (cid.gov.bd/public/cpc)
- *  bb.org.bd/…/financialactivity/bankfi — licensed banks and finance companies
- *  bb.org.bd/fnansys/paymentsys/mfs_provider.pdf — licensed MFS providers
- *
- * Deliberately not linked: unofficial "cybercrime" domains that imitate the
- * police portal, and any page that asks for an advance fee to recover money.
+ * Deliberately not linked: unofficial “cybercrime” domains that imitate the
+ * police portal, and any page that charges an advance fee to recover money.
+ * There is no owner-contact panel: no project email has been approved for
+ * publication yet.
  */
 
-const THREAT_STEPS: Array<Record<'bn' | 'en', string>> = [
+const STEPS: Array<Record<'bn' | 'en', string>> = [
   {
-    bn: 'হুমকি দিয়ে টাকা চাইলে সেই দাবি মেটাতে নতুন করে টাকা পাঠাবেন না। ভয় দেখিয়ে চাওয়া টাকা সাধারণত একবারে থামে না — প্রতিটি পেমেন্ট নতুন দাবির সুযোগ করে দেয়।',
-    en: 'When money is demanded through threats, do not send fresh money to meet that demand. Money extracted under threat rarely stops at one payment — every payment makes the next demand easier.',
+    bn: 'হুমকি দিয়ে টাকা চাইলে সেই দাবি মেটাতে নতুন করে টাকা পাঠাবেন না — ভয় দেখিয়ে চাওয়া টাকা সাধারণত একবারে থামে না।',
+    en: 'When money is demanded through threats, do not send fresh money to meet that demand — it rarely stops at one payment.',
   },
   {
-    bn: 'বৈধ ঋণের কিস্তি আর হুমকির দাবি — এই দুইটা আলাদা করে দেখুন। অনুমোদিত প্রতিষ্ঠান থেকে নেওয়া ঋণের নিয়মিত কিস্তি সময়মতো দেওয়া চালিয়ে যান; ঋণখেলাপ করলে সুদ-জরিমানা ও আইনি ঝামেলা বাড়ে।',
-    en: 'Separate a legitimate instalment from a threat demand. Keep paying the normal instalments of a loan you took from a licensed institution — defaulting adds interest, penalties and legal trouble.',
+    bn: 'বৈধ ঋণের কিস্তি আর হুমকির দাবি আলাদা করে দেখুন। অনুমোদিত প্রতিষ্ঠানের নিয়মিত কিস্তি সময়মতো দেওয়া চালিয়ে যান; ঋণখেলাপে সুদ-জরিমানা ও আইনি ঝামেলা বাড়ে।',
+    en: 'Separate a legitimate instalment from a threat demand. Keep paying normal instalments to a licensed lender — defaulting adds interest, penalties and legal trouble.',
   },
   {
     bn: 'প্রমাণ সংরক্ষণ করুন — মেসেজ, স্ক্রিনশট, কল রেকর্ড, ট্রানজেকশন আইডি। কোনো কিছু মুছে ফেলবেন না।',
@@ -46,139 +46,135 @@ export function HelpSection() {
   const lang = useLang()
 
   return (
-    <section className="section" id="help" aria-labelledby="help-title">
+    <section className="section section--help" id="help" aria-labelledby="help-title">
       <div className="wrap">
         <SectionHeading
-          eyebrow={tr(lang, 'সাহায্য', 'Get help')}
+          eyebrow={tr(lang, 'সাহায্য ও অভিযোগ', 'Help & Reporting')}
           title={tr(lang, 'হুমকি দিয়ে টাকা চাইলে কী করবেন', 'If money is demanded through threats')}
           id="help-title"
           intro={tr(
             lang,
-            'ব্ল্যাকমেইল আর ভয় দেখিয়ে টাকা আদায় ঠেকানোর উপায় টাকা দেওয়া নয়। নিচের ধাপগুলো ক্রম অনুসারে দেখুন।',
+            'ব্ল্যাকমেইল থামানোর উপায় টাকা দেওয়া নয়। নিচের ধাপগুলো ক্রম অনুসারে দেখুন।',
             'Paying is not how blackmail is stopped. Work through these steps in order.',
           )}
         />
 
-        <div className="grid-2">
-          <div className="info-card">
-            <h3>{tr(lang, 'ধাপে ধাপে', 'Step by step')}</h3>
-            <ul className="help-list">
-              {THREAT_STEPS.map((step, index) => (
-                <li key={index}>
-                  <b>{tr(lang, `ধাপ ${index + 1}`, `Step ${index + 1}`)}</b>
-                  {step[lang]}
-                </li>
-              ))}
-            </ul>
-
-            <p className="help-caution">
-              <AlertTriangleIcon size={16} />
-              <span>
-                {tr(
-                  lang,
-                  'যেকোনো প্রতিষ্ঠান বা ব্যক্তি “টাকা ফেরত পেতে আগে ফি দিন” বললে সেটি কখনোই অফিসিয়াল হয় না। কোনো সরকারি সংস্থা টাকা ফেরানোর বাবদ আগে পেমেন্ট চায় না।',
-                  'No institution or individual asking for “a fee first to recover your money” is official. No government agency charges an advance fee to return money to you.',
-                )}
-              </span>
+        <div className="urgent">
+          <div className="urgent__text">
+            <span className="urgent__label">{tr(lang, 'জরুরি অবস্থায়', 'In an emergency')}</span>
+            <p>
+              {tr(
+                lang,
+                'হুমকি, ভয়ভীতি বা তাৎক্ষণিক বিপদে ৯৯৯-এ ফোন করুন। ছবি ছড়িয়ে দেওয়ার হুমকি এলে আগে প্রমাণ রাখুন, তারপর অভিযোগ করুন।',
+                'Call 999 for threats, intimidation or immediate danger. If someone threatens to publish photos, save the evidence first, then report.',
+              )}
             </p>
           </div>
+          <a className="btn btn--danger" href="tel:999">
+            <PhoneIcon size={16} />
+            999
+          </a>
+        </div>
 
-          <div className="info-card">
-            <h3>
-              <PhoneIcon size={17} />
-              {tr(lang, 'অফিসিয়াল যোগাযোগ', 'Official contacts')}
-            </h3>
-            <ul className="help-list">
-              <li>
-                <b>{tr(lang, 'জরুরি সেবা', 'National emergency service')}</b>
-                {tr(lang, 'হুমকি, ভয়ভীতি বা তাৎক্ষণিক বিপদে।', 'Threats, intimidation or immediate danger.')}
-                <br />
-                <a className="num" href="tel:999">
-                  999
-                </a>
-              </li>
-              <li>
-                <b>{tr(lang, 'বাংলাদেশ ব্যাংক — গ্রাহক অভিযোগ (CIPC)', 'Bangladesh Bank — customer complaints (CIPC)')}</b>
-                {tr(
-                  lang,
-                  'ব্যাংক, ফিন্যান্স কোম্পানি ও MFS নিয়ে অভিযোগ। প্রকাশিত নিয়ম অনুযায়ী আগে প্রতিষ্ঠানের লিখিত জবাব নেওয়ার পরামর্শ দেওয়া হয়।',
-                  'Complaints about banks, finance companies and MFS providers. The published procedure asks you to obtain the provider’s written response first.',
-                )}
-                <br />
-                <a className="num" href="tel:16236">
-                  16236
-                </a>
-                {' · '}
-                <a className="num" href="mailto:bb.cipc@bb.org.bd">
-                  bb.cipc@bb.org.bd
-                </a>
-              </li>
-              <li>
-                <b>{tr(lang, 'সিআইডি সাইবার পুলিশ সেন্টার', 'CID Cyber Police Centre')}</b>
-                {tr(
-                  lang,
-                  'অনলাইন প্রতারণা, হ্যাকিং ও ব্ল্যাকমেইলিং সংক্রান্ত অভিযোগ।',
-                  'Complaints about online fraud, hacking and blackmail.',
-                )}
-                <br />
-                <a className="num" href="tel:+8801320010148">
-                  01320-010148
-                </a>
-                {' · '}
-                <a className="num" href="mailto:cyber@police.gov.bd">
-                  cyber@police.gov.bd
-                </a>
-              </li>
-            </ul>
+        <ol className="help-steps">
+          {STEPS.map((step, index) => (
+            <li key={index}>
+              <span className="help-steps__num" aria-hidden="true">
+                {lang === 'bn' ? ['১', '২', '৩', '৪', '৫', '৬'][index] : index + 1}
+              </span>
+              <p>{step[lang]}</p>
+            </li>
+          ))}
+        </ol>
 
-            <h3 style={{ marginTop: 18 }}>
-              {tr(lang, 'ঋণদাতা বৈধ কিনা যাচাই', 'Is the lender licensed?')}
-            </h3>
-            <ul className="help-list">
-              <li>
-                <b>{tr(lang, 'ব্যাংক ও ফিন্যান্স কোম্পানি', 'Banks and finance companies')}</b>
-                {tr(
-                  lang,
-                  'বাংলাদেশ ব্যাংকের তালিকায় প্রতিষ্ঠানের নাম মিলিয়ে দেখুন।',
-                  'Match the institution’s name against Bangladesh Bank’s published list.',
-                )}
-                <br />
-                <a
-                  className="num"
-                  href="https://www.bb.org.bd/en/index.php/financialactivity/bankfi"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  bb.org.bd · Banks &amp; FCs
+        <div className="report-rows">
+          <h3 className="report-rows__title">
+            {tr(lang, 'অফিসিয়াল অভিযোগ ও যাচাই', 'Official reporting and verification')}
+          </h3>
+
+          <ul>
+            <li>
+              <div>
+                <strong>{tr(lang, 'বাংলাদেশ ব্যাংক — গ্রাহক অভিযোগ (CIPC)', 'Bangladesh Bank — customer complaints (CIPC)')}</strong>
+                <span>
+                  {tr(
+                    lang,
+                    'ব্যাংক, ফিন্যান্স কোম্পানি ও MFS নিয়ে অভিযোগ। প্রকাশিত নিয়ম অনুযায়ী আগে প্রতিষ্ঠানের লিখিত জবাব নিন।',
+                    'Complaints about banks, finance companies and MFS. The published procedure asks for the provider’s written reply first.',
+                  )}
+                </span>
+              </div>
+              <div className="report-rows__links">
+                <a href="tel:16236">16236</a>
+                <a href="mailto:bb.cipc@bb.org.bd">bb.cipc@bb.org.bd</a>
+              </div>
+            </li>
+
+            <li>
+              <div>
+                <strong>{tr(lang, 'সিআইডি সাইবার পুলিশ সেন্টার', 'CID Cyber Police Centre')}</strong>
+                <span>
+                  {tr(
+                    lang,
+                    'অনলাইন প্রতারণা, হ্যাকিং ও ব্ল্যাকমেইলিং সংক্রান্ত অভিযোগ।',
+                    'Complaints about online fraud, hacking and blackmail.',
+                  )}
+                </span>
+              </div>
+              <div className="report-rows__links">
+                <a href="tel:+8801320010148">01320-010148</a>
+                <a href="mailto:cyber@police.gov.bd">cyber@police.gov.bd</a>
+              </div>
+            </li>
+
+            <li>
+              <div>
+                <strong>{tr(lang, 'ব্যাংক ও ফিন্যান্স কোম্পানির তালিকা', 'Licensed banks and finance companies')}</strong>
+                <span>
+                  {tr(
+                    lang,
+                    'ঋণদাতা বৈধ কিনা বাংলাদেশ ব্যাংকের তালিকায় নাম মিলিয়ে দেখুন।',
+                    'Check whether the lender’s name appears on Bangladesh Bank’s list.',
+                  )}
+                </span>
+              </div>
+              <div className="report-rows__links">
+                <a href="https://www.bb.org.bd/en/index.php/financialactivity/bankfi" target="_blank" rel="noopener noreferrer">
+                  bb.org.bd <ArrowRightIcon size={13} />
                 </a>
-              </li>
-              <li>
-                <b>{tr(lang, 'মোবাইল ফাইন্যান্সিয়াল সার্ভিস (MFS)', 'Mobile financial services (MFS)')}</b>
-                {tr(
-                  lang,
-                  'বাংলাদেশ ব্যাংকের অনুমোদিত MFS প্রতিষ্ঠানের তালিকা (PDF)।',
-                  'Bangladesh Bank’s list of authorised MFS providers (PDF).',
-                )}
-                <br />
+              </div>
+            </li>
+
+            <li>
+              <div>
+                <strong>{tr(lang, 'অনুমোদিত MFS প্রতিষ্ঠানের তালিকা', 'Licensed MFS providers')}</strong>
+                <span>
+                  {tr(
+                    lang,
+                    'বাংলাদেশ ব্যাংকের অনুমোদিত মোবাইল ফাইন্যান্সিয়াল সার্ভিস প্রতিষ্ঠানের তালিকা (PDF)।',
+                    'Bangladesh Bank’s list of authorised mobile financial service providers (PDF).',
+                  )}
+                </span>
+              </div>
+              <div className="report-rows__links">
                 <a
-                  className="num"
                   href="https://www.bb.org.bd/fnansys/paymentsys/mfs_provider.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  bb.org.bd · MFS providers
+                  PDF <ArrowRightIcon size={13} />
                 </a>
-              </li>
-            </ul>
+              </div>
+            </li>
+          </ul>
 
-            <p className="help-warning">
-              {tr(
-                lang,
-                'যোগাযোগ ও লিংকগুলো বাংলাদেশ ব্যাংক (bb.org.bd) ও সিআইডি (cid.gov.bd) — এই দুই অফিসিয়াল সাইট থেকে ডিসেম্বর ২০২৬-এ যাচাই করা। সন্দেহ হলে নিজে ওই সাইটে গিয়ে নম্বর মিলিয়ে নিন। অনানুষ্ঠানিক “cybercrime” ঠিকানা বা পুলিশি পোর্টালের নকল সাইটে ব্যক্তিগত তথ্য পাঠাবেন না।',
-                'These contacts and links were checked against Bangladesh Bank (bb.org.bd) and CID (cid.gov.bd) in December 2026. When in doubt, confirm the numbers on those official sites yourself. Do not send personal information to unofficial “cybercrime” addresses or sites that imitate the police portal.',
-              )}
-            </p>
-          </div>
+          <p className="report-rows__note">
+            {tr(
+              lang,
+              'যোগাযোগ ও লিংকগুলো বাংলাদেশ ব্যাংক (bb.org.bd) ও সিআইডি (cid.gov.bd) থেকে যাচাই করা। সন্দেহ হলে নিজে ওই সাইটে নম্বর মিলিয়ে নিন। “টাকা ফেরাতে আগে ফি” চাওয়া কোনো প্রতিষ্ঠানই অফিসিয়াল নয়।',
+              'These contacts and links were checked against bb.org.bd and cid.gov.bd. When in doubt, confirm the numbers there yourself. No institution that asks for a fee first to recover your money is official.',
+            )}
+          </p>
         </div>
       </div>
     </section>

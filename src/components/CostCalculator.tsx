@@ -1,7 +1,12 @@
 import { formatMoney, formatNumber, formatPercent } from '../domain/digits'
 import type { CostErrorCode, LoanCostInput, LoanCostResult, LoanField } from '../domain/loanCost'
+import {
+  COST_EXAMPLE_LABEL,
+  COST_EXAMPLE_STEP_LABEL,
+  COST_EXAMPLE_STEPS,
+  EXAMPLES_DIFFER_NOTE,
+} from '../content/demo'
 import { tr, useLang } from '../i18n'
-import { COST_EXAMPLE_LABEL, EXAMPLES_DIFFER_NOTE } from '../content/demo'
 import { AlertTriangleIcon, StepHead } from './ui'
 
 const ERROR_TEXT: Record<CostErrorCode, Record<'bn' | 'en', string>> = {
@@ -12,13 +17,13 @@ const ERROR_TEXT: Record<CostErrorCode, Record<'bn' | 'en', string>> = {
   },
   mustBePositive: { bn: 'শূন্যের বেশি হতে হবে', en: 'Must be more than zero' },
   deductionTooLarge: {
-    bn: 'আগে কাটা টাকা অনুমোদিত ঋণের চেয়ে কম হতে হবে',
-    en: 'The upfront deduction must be less than the promised amount',
+    bn: 'কেটে নেওয়া টাকা অনুমোদিত ঋণের চেয়ে কম হতে হবে',
+    en: 'The deduction must be less than the approved amount',
   },
   daysTooSmall: { bn: 'দিন অন্তত ১ হতে হবে', en: 'Must be at least 1 day' },
   repaymentTooLow: {
-    bn: 'ফেরতের মোট টাকা হাতে পাওয়া টাকার চেয়ে কম হতে পারে না',
-    en: 'Total repayment cannot be less than the cash you actually receive',
+    bn: 'ফেরতের টাকা হাতে পাওয়া টাকার চেয়ে কম হতে পারে না',
+    en: 'Repayment cannot be less than the cash you receive',
   },
 }
 
@@ -26,42 +31,39 @@ const FIELDS: Array<{
   field: LoanField
   label: Record<'bn' | 'en', string>
   hint: Record<'bn' | 'en', string>
-  inputMode: 'numeric' | 'decimal'
+  unit: '৳' | 'days'
 }> = [
   {
     field: 'promisedAmount',
-    label: { bn: 'কত টাকা ঋণ বলা হয়েছে?', en: 'How much is promised?' },
-    hint: { bn: 'যে অঙ্ক “অনুমোদিত” বলা হচ্ছে', en: 'The amount described as approved' },
-    inputMode: 'decimal',
+    label: { bn: 'অনুমোদিত ঋণের পরিমাণ', en: 'Approved loan amount' },
+    hint: { bn: 'যত টাকা দেওয়ার কথা বলা হয়েছে', en: 'The amount they say is approved' },
+    unit: '৳',
   },
   {
     field: 'upfrontDeduction',
-    label: { bn: 'আগেই কত কাটা হচ্ছে?', en: 'How much is deducted upfront?' },
-    hint: {
-      bn: 'ফি বা চার্জ যা টাকা দেওয়ার আগেই কেটে নেওয়া হয়। না থাকলে খালি রাখুন',
-      en: 'The fee taken out before the money reaches you. Leave blank if there is none',
-    },
-    inputMode: 'decimal',
+    label: { bn: 'আগেই কেটে নেওয়া ফি', en: 'Fee deducted upfront' },
+    hint: { bn: 'টাকা দেওয়ার আগেই কেটে নেয়; না থাকলে খালি রাখুন', en: 'Taken before payout; leave blank if none' },
+    unit: '৳',
   },
   {
     field: 'totalRepayment',
-    label: { bn: 'সব মিলিয়ে কত ফেরত দিতে হবে?', en: 'What must you repay in total?' },
-    hint: { bn: 'সব কিস্তি মিলিয়ে মোট অঙ্ক', en: 'All instalments added together' },
-    inputMode: 'decimal',
+    label: { bn: 'মোট কত ফেরত দিতে হবে', en: 'Total you must repay' },
+    hint: { bn: 'সব কিস্তি মিলিয়ে', en: 'All instalments together' },
+    unit: '৳',
   },
   {
     field: 'loanDays',
-    label: { bn: 'কত দিনের মধ্যে ফেরত দিতে হবে?', en: 'How many days do you have?' },
+    label: { bn: 'ফেরত দেওয়ার মেয়াদ', en: 'Repayment period' },
     hint: { bn: 'যেমন ৭, ১৫ বা ৩০', en: 'For example 7, 15 or 30' },
-    inputMode: 'numeric',
+    unit: 'days',
   },
 ]
 
 const FIELD_LABEL: Record<LoanField, Record<'bn' | 'en', string>> = {
-  promisedAmount: { bn: 'কত টাকা ঋণ বলা হয়েছে', en: 'promised amount' },
-  upfrontDeduction: { bn: 'আগেই কত কাটা হচ্ছে', en: 'upfront deduction' },
-  totalRepayment: { bn: 'মোট কত ফেরত দিতে হবে', en: 'total repayment' },
-  loanDays: { bn: 'কত দিনের মধ্যে ফেরত দিতে হবে', en: 'loan duration in days' },
+  promisedAmount: { bn: 'অনুমোদিত ঋণের পরিমাণ', en: 'approved amount' },
+  upfrontDeduction: { bn: 'আগেই কেটে নেওয়া ফি', en: 'upfront deduction' },
+  totalRepayment: { bn: 'মোট ফেরতের অঙ্ক', en: 'total repayment' },
+  loanDays: { bn: 'ফেরত দেওয়ার মেয়াদ (দিন)', en: 'repayment period in days' },
 }
 
 export function CostCalculator({
@@ -82,7 +84,7 @@ export function CostCalculator({
   const lang = useLang()
 
   return (
-    <section className="section" id="check-cost" aria-labelledby="check-cost-title">
+    <section className="section section--cost" id="check-cost" aria-labelledby="check-cost-title">
       <div className="wrap">
         <StepHead
           step={3}
@@ -90,15 +92,25 @@ export function CostCalculator({
           title={tr(lang, 'আসলে কত খরচ হচ্ছে?', 'What does it really cost?')}
           hint={tr(
             lang,
-            'শুধু কিস্তির অঙ্ক নয় — হাতে কত টাকা আসছে আর মোট কত ফেরত দিতে হচ্ছে, সেটাই আসল খরচ।',
-            'Not the headline amount — what actually reaches your hand versus what you must repay is the real cost.',
+            'কিস্তির অঙ্ক নয় — হাতে কত টাকা আসছে আর মোট কত ফেরত দিতে হচ্ছে, সেটাই আসল খরচ।',
+            'Not the headline figure — what actually reaches your hand versus what you repay is the real cost.',
           )}
         />
 
-        <div className="card step-card">
+        <div className="card">
           {exampleLoaded ? (
             <div className="example-banner">
-              <span className="example-chip">{COST_EXAMPLE_LABEL[lang]}</span>
+              <div className="example-banner__head">
+                <span className="tag tag--example">{COST_EXAMPLE_LABEL[lang]}</span>
+              </div>
+              <ol className="seq">
+                {COST_EXAMPLE_STEPS.map((step) => (
+                  <li key={step.key} className={`seq-step seq-step--${step.key}`}>
+                    <span>{COST_EXAMPLE_STEP_LABEL[step.key][lang]}</span>
+                    <b>{formatMoney(step.amount, lang)}</b>
+                  </li>
+                ))}
+              </ol>
               <p>{EXAMPLES_DIFFER_NOTE[lang]}</p>
             </div>
           ) : null}
@@ -107,19 +119,25 @@ export function CostCalculator({
             {FIELDS.map((item) => {
               const errorCode = result.errors[item.field]
               return (
-                <label className="field" key={item.field} style={{ marginTop: 0 }}>
+                <label className="field" key={item.field}>
                   <span className="cost-input-label">{item.label[lang]}</span>
                   <span className="cost-input-hint">{item.hint[lang]}</span>
-                  <input
-                    type="text"
-                    inputMode={item.inputMode}
-                    value={input[item.field]}
-                    onInput={(event) => onChange(item.field, event.currentTarget.value)}
-                    placeholder={item.field === 'loanDays' ? '7' : '5000'}
-                    aria-invalid={errorCode ? 'true' : 'false'}
-                    aria-describedby={errorCode ? `err-${item.field}` : undefined}
-                    lang="en"
-                  />
+                  <span className="input-wrap">
+                    {item.unit === '৳' ? <span className="unit unit--prefix">৳</span> : null}
+                    <input
+                      type="text"
+                      inputMode={item.unit === '৳' ? 'decimal' : 'numeric'}
+                      value={input[item.field]}
+                      onInput={(event) => onChange(item.field, event.currentTarget.value)}
+                      placeholder={item.unit === '৳' ? '5000' : '7'}
+                      aria-invalid={errorCode ? 'true' : 'false'}
+                      aria-describedby={errorCode ? `err-${item.field}` : undefined}
+                      lang="en"
+                    />
+                    {item.unit === 'days' ? (
+                      <span className="unit unit--suffix">{tr(lang, 'দিন', 'days')}</span>
+                    ) : null}
+                  </span>
                   {errorCode ? (
                     <span className="field-error" id={`err-${item.field}`}>
                       {ERROR_TEXT[errorCode][lang]}
@@ -130,30 +148,24 @@ export function CostCalculator({
             })}
           </div>
 
-          <p style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: 10 }}>
-            {tr(
-              lang,
-              'টাকা পাঠানো হয়নি বা কোথাও জমা হয়নি — শুধু সংখ্যা লিখছেন।',
-              'No money is sent or stored anywhere — you are only typing numbers.',
-            )}
-          </p>
-
           <div aria-live="polite">
             {result.cashFirstWarning ? (
               <div className="warning-strip">
                 <AlertTriangleIcon size={17} />
                 <div>
-                  <b>{tr(lang, 'লোন ছাড়ার আগেই টাকা চাওয়া হচ্ছে।', 'Money is being asked for before the loan is released.')}</b>{' '}
+                  <strong>
+                    {tr(lang, 'লোন ছাড়ার আগেই টাকা চাওয়া হচ্ছে।', 'Money is asked for before the loan is released.')}
+                  </strong>{' '}
                   {tr(
                     lang,
-                    'বৈধ ঋণদাতা অনুমোদিত অঙ্ক থেকেই ফি কেটে নেয় — আলাদা করে আগে টাকা পাঠাতে বলে না। যদি আপনার ক্ষেত্রে ফি-টি সত্যিই অনুমোদিত ঋণ থেকেই কাটা হয়, তবে নিচের ঘরে টিক দিন।',
-                    'A licensed lender deducts its fee from the approved amount instead of asking you to pay separately first. If the fee really is taken out of the approved amount in your case, tick the box below.',
+                    'যদি ফি-টি সত্যিই অনুমোদিত ঋণ থেকেই কাটা হয়, তবে নিচের ঘরে টিক দিন।',
+                    'If the fee really is deducted from the approved loan, tick the box below.',
                   )}
                 </div>
               </div>
             ) : null}
 
-            <label className="checkbox" style={{ marginTop: 8 }}>
+            <label className="checkbox checkbox--inline">
               <input
                 type="checkbox"
                 checked={input.feeDeductedFromPromised}
@@ -163,71 +175,79 @@ export function CostCalculator({
                 {tr(
                   lang,
                   'ফি-টি অনুমোদিত ঋণের টাকা থেকেই কাটা হচ্ছে — আলাদা করে দিতে হবে না।',
-                  'The fee is deducted from the approved amount — I am not paying it separately.',
+                  'The fee is deducted from the approved loan — I am not paying it separately.',
                 )}
               </span>
             </label>
 
             {result.ok ? (
-              <div className="cost-result">
-                <div className="cost-row">
-                  <span>{tr(lang, 'হাতে পাওয়া টাকা', 'Cash actually received')}</span>
-                  <b>{formatMoney(result.actualReceived ?? 0, lang)}</b>
+              <>
+                <div className="amounts">
+                  <div className="amount amount--received">
+                    <span>{tr(lang, 'আপনি হাতে পাবেন', 'You receive')}</span>
+                    <b>{formatMoney(result.actualReceived ?? 0, lang)}</b>
+                  </div>
+                  <div className="amount">
+                    <span>{tr(lang, 'মোট ফেরত দিতে হবে', 'You repay')}</span>
+                    <b>{formatMoney(result.values.totalRepayment ?? 0, lang)}</b>
+                  </div>
+                  <div className="amount amount--cost">
+                    <span>{tr(lang, 'মোট খরচ (সুদ ও ফি)', 'Total borrowing cost')}</span>
+                    <b>{formatMoney(result.totalCost ?? 0, lang)}</b>
+                  </div>
                 </div>
-                <div className="cost-row">
-                  <span>{tr(lang, 'মোট খরচ (সুদ + ফি)', 'Total borrowing cost')}</span>
-                  <b>{formatMoney(result.totalCost ?? 0, lang)}</b>
+
+                <div className="rates">
+                  <div className="rate">
+                    <span>
+                      {formatNumber(result.values.loanDays ?? 0, 0, lang)}{' '}
+                      {tr(lang, 'দিনে খরচ', 'days of cost')}
+                    </span>
+                    <b>{formatPercent(result.periodCostPercent ?? 0, 1, lang)}</b>
+                  </div>
+                  <div className="rate">
+                    <span>{tr(lang, 'বছরে সরল হিসাবে', 'Per year, simple')}</span>
+                    <b>{formatPercent(result.annualizedPercent ?? 0, 0, lang)}</b>
+                  </div>
                 </div>
-                <div className="cost-row cost-row--strong">
-                  <span>
-                    {formatNumber(result.values.loanDays ?? 0, 0, lang)}{
-                      lang === 'bn' ? ' দিনের খরচ' : ' days of cost'
-                    }
-                  </span>
-                  <b>{formatPercent(result.periodCostPercent ?? 0, 1, lang)}</b>
-                </div>
-                <div className="cost-row cost-row--strong">
-                  <span>{tr(lang, 'বছরে সরল হিসাবে', 'Per year, simple')}</span>
-                  <b>{formatPercent(result.annualizedPercent ?? 0, 0, lang)}</b>
-                </div>
+
                 <p className="cost-caption">
                   {tr(
                     lang,
-                    'সূত্র: হাতে পাওয়া টাকা = অনুমোদিত − আগে কাটা; মোট খরচ = ফেরত − হাতে পাওয়া; সময়ের খরচ % = মোট খরচ ÷ হাতে পাওয়া × ১০০। “বছরে সরল” = সময়ের খরচ % × ৩৬৫ ÷ দিন — এটি শুধু তুলনার জন্য সরল হিসাব, চক্রবৃদ্ধি ধরা হয়নি।',
-                    'Formula: cash received = promised − deducted; total cost = repayment − cash received; period cost % = total cost ÷ cash received × 100. “Per year, simple” = period cost % × 365 ÷ days — a simple comparison only, not compounded.',
+                    '“বছরে সরল” = সময়ের খরচ % × ৩৬৫ ÷ দিন — এটি শুধু তুলনার জন্য সরল হিসাব, চক্রবৃদ্ধি ধরা হয়নি।',
+                    '“Per year, simple” = period cost % × 365 ÷ days — a simple comparison only, not compounded.',
                   )}
                 </p>
-              </div>
+              </>
             ) : result.hasInput ? (
-              <div className="missing-list" style={{ marginTop: 14 }}>
-                <p style={{ fontWeight: 600, color: 'var(--ink)' }}>
+              <div className="missing-panel">
+                <p className="missing-panel__title">
                   {tr(lang, 'হিসাব করতে এখনো যা দরকার:', 'Still needed to do the maths:')}
                 </p>
-                <ul style={{ margin: '6px 0 0', paddingInlineStart: 18 }}>
+                <ul>
                   {result.missing.map((field) => (
-                    <li key={field} style={{ fontSize: '0.85rem' }}>
-                      {FIELD_LABEL[field][lang]}
-                    </li>
+                    <li key={field}>{FIELD_LABEL[field][lang]}</li>
                   ))}
                   {Object.keys(result.errors).length > 0 ? (
-                    <li style={{ fontSize: '0.85rem' }}>
-                      {tr(lang, 'উপরের লাল লেখা ঘরগুলো ঠিক করুন', 'Fix the fields marked in red above')}
-                    </li>
+                    <li>{tr(lang, 'লাল লেখা ঘরগুলো ঠিক করুন', 'Fix the fields marked in red')}</li>
                   ) : null}
                 </ul>
-                <button type="button" className="btn btn--ghost btn--sm" onClick={onTryExample} style={{ marginTop: 10 }}>
+                <button type="button" className="btn btn--quiet btn--sm" onClick={onTryExample}>
                   {tr(lang, 'খরচের উদাহরণ বসান', 'Use the cost example')}
                 </button>
               </div>
             ) : (
-              <div className="missing-list" style={{ marginTop: 14 }}>
+              <div className="missing-panel">
                 <p>
                   {tr(
                     lang,
-                    'অফারে চারটি সংখ্যা থাকলে চারটি ঘর পূরণ করুন। বাকি তথ্য ছাড়াও প্রথম ধাপের ফলাফল আপনি পাচ্ছেন।',
-                    'If the offer gives you four numbers, fill in four boxes. You still get the step-one result without any of this.',
+                    'অফারে চারটি সংখ্যা থাকলে চারটি ঘর পূরণ করুন। বাকি তথ্য না দিলেও প্রথম ধাপের ফলাফল আপনি পাচ্ছেন।',
+                    'If the offer gives four numbers, fill in four boxes. You still get the step-one result without any of this.',
                   )}
                 </p>
+                <button type="button" className="btn btn--quiet btn--sm" onClick={onTryExample}>
+                  {tr(lang, 'খরচের উদাহরণ বসান', 'Use the cost example')}
+                </button>
               </div>
             )}
           </div>

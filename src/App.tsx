@@ -20,7 +20,6 @@ import { VerdictCard } from './components/VerdictCard'
 import { HowItWorks } from './components/HowItWorks'
 import { HelpSection } from './components/HelpSection'
 import { PrivacySection } from './components/PrivacySection'
-import { TeamSection } from './components/TeamSection'
 import { SiteFooter } from './components/SiteFooter'
 
 export default function App() {
@@ -165,7 +164,6 @@ export default function App() {
         <HowItWorks />
         <HelpSection />
         <PrivacySection />
-        <TeamSection />
       </main>
 
       <SiteFooter />

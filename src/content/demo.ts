@@ -58,6 +58,12 @@ export const COST_EXAMPLE_STEPS: Array<{ key: CostExampleStepKey; amount: number
   { key: 'repaid', amount: 5000, days: 7 },
 ]
 
+/** Short excerpt used by the hero's compact "example check" card. */
+export const HERO_EXAMPLE: Record<Lang, string> = {
+  bn: '“ঋণ ছাড়ার আগে ৭৫০ টাকা পাঠান।”',
+  en: '“Send ৳750 before we release the loan.”',
+}
+
 export const COST_EXAMPLE_STEP_LABEL: Record<CostExampleStepKey, Record<Lang, string>> = {
   approved: { bn: 'অনুমোদিত ঋণ', en: 'Loan approved' },
   deducted: { bn: 'ফি কেটে নেওয়া', en: 'Fee deducted' },

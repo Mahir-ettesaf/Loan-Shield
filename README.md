@@ -7,7 +7,13 @@ People are offered "instant loans, no documents" by SMS, WhatsApp and Facebook a
 
 Free, no account, no install. Everything runs in the browser.
 
-Built with Preact, TypeScript and Vite. Preact (not React) keeps the bundle at 80 kB / 33 kB gzipped and ships no third-party runtime strings.
+Built with Preact, TypeScript and Vite. Preact (not React) keeps the bundle at 79 kB / 31 kB gzipped and ships no third-party runtime strings.
+
+### Design
+
+Warm off-white page (`#F7F8F4`), white form surfaces, deep teal (`#0B4D43`) for brand and primary actions, near-black green (`#17312D`) headings and dark-slate (`#465652`) body text. Sections are separated by background changes — white checker, sky-blue permissions, lavender calculator — rather than nested boxes. The five “How it works” cards use mint, sky, lavender, periwinkle and peach. Strong warning colours are reserved for risk results and urgent help; there are no gold accents and no yellow text markers (matched words get a teal tint and underline instead).
+
+Hind Siliguri (Bangla) and Inter (Latin) are **self-hosted** from `src/assets/fonts/` under the SIL Open Font License 1.1 — the licence texts sit beside the binaries, and the build ships no external font requests.
 
 ---
 
@@ -145,4 +151,4 @@ Official contacts and links shown in the app, checked against `bb.org.bd` and `c
 
 ## Credits
 
-Team Sotorko — Fathama Akther Munia and Mahir Ettesaf, CSE, Southeast University.
+Built by Team Sotorko. The public site intentionally carries no personal names, affiliations or team section — it is a public-service tool, not a portfolio piece.

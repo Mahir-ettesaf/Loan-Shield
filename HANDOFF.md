@@ -41,7 +41,31 @@ account", so the static build still needs a real host to go live permanently.
 - Preact core (not preact/compat, not React): the compat layer carries `__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED` that a host scanner flags.
 - Inputs use `onInput`, not `onChange`: Preact fires `change` on blur only.
 
-## Polish pass (review feedback)
+## Full redesign (latest)
+
+- New design system in `src/styles.css`: warm off-white #F7F8F4 page, white surfaces, deep teal
+  #0B4D43, ink #17312D, body #465652; mint/sky/lavender/periwinkle/peach accents; gold and yellow
+  highlights removed (matched words are now a teal tint + underline).
+- Self-hosted Hind Siliguri (400/600/700, Bangla + Latin) and Inter (400/600) in
+  `src/assets/fonts/` with both OFL 1.1 licence files. 8 faces, no external font requests.
+  Note: CSS url()s are relative to `src/styles.css`, so they must stay `./assets/fonts/...`.
+- Header: brand, two nav items (checker, help & reporting) and language switch; becomes two rows
+  under 560px, which is what removed the horizontal overflow at 320/360/390.
+- Hero: compact “নমুনা যাচাই / Example check” card — quote, risk badge, reason, one next step.
+  No calculator tiles, no “checking” simulation.
+- Checker: large paste area, privacy strip, segmented channel chips with a checkmark, checklist
+  disclosure; the first result sits 18px below the form card.
+- Calculator: amounts first (receive / repay / total cost), percentages below, currency and day units
+  inside the inputs, fee-deduction example with the 5,000 → 750 → 4,250 → 5,000 sequence.
+- Team section deleted (`TeamSection.tsx`) along with the nav item and SDG cards; Help & Reporting
+  added with a rose urgent-999 callout, numbered steps and divider rows for official links.
+  No owner-contact panel — no approved project email exists.
+
+## Previous polish pass
+
+- Review feedback changes (see below).
+
+## Earlier polish detail
 
 - Message result is now a compact scan card (level, ≤3 reasons with matched words, one next step) with
   the long explanation behind “কেন এই ফলাফল? / Why this result?”. It sits ~140 px below the textarea on a phone.
@@ -60,6 +84,7 @@ account", so the static build still needs a real host to go live permanently.
 - Public HTTPS URL, fresh browser session, no cookies: loads, no login field, no festival/prototype branding, no console errors, no failed requests.
 - 63/63 tests after the polish pass, including the four new example-labels tests and the negation regressions.
 - Re-verified after the polish: example labels and 5,000 → 750 → 4,250 → 5,000 sequence in both languages, compact scan (3 reasons + next step), checklist-only flow, reset, keyboard focus ring on chips, mobile 360/390/768 with no overflow or clipped text.
+- Redesign verified on the live preview: 63/63 tests, build clean, Hind Siliguri + Inter both load from the same origin, zero overflow at 320/360/390/768/1280, no tap target under 34px, contrast ≥ 5.5:1 on muted text and ≥ 7:1 on body text, step cards render the exact five palette colours, highlights are teal not yellow, and the team section, gold accents and owner-contact UI are gone.
 - Network panel: exactly three same-origin requests (document, JS, CSS) and nothing after typing or analysing — no third-party requests at all.
 - Message-only flow on the public URL: "no documents … 750 taka processing fee first within 10 minutes" → High-Risk Pattern with three named signals, permissions and cost listed as unknown.
 - Fictional example on the public URL: ৳4,250 received, ৳750 cost, 17.6% over 7 days, ~920% simple annualised, 0 missing items.

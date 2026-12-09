@@ -82,6 +82,21 @@ export const SparkIcon = ({ size = 16 }: IconProps) => (
   </svg>
 )
 
+export const CoinsIcon = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <ellipse cx="12" cy="6.5" rx="7" ry="3" />
+    <path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" />
+    <path d="M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" />
+  </svg>
+)
+
+export const ArrowRightIcon = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M4.5 12h14" />
+    <path d="M13 6.5l5.5 5.5L13 17.5" />
+  </svg>
+)
+
 export const PinIcon = ({ size = 16 }: IconProps) => (
   <svg {...base(size)}>
     <path d="M12 21s-6-5.2-6-10a6 6 0 0112 0c0 4.8-6 10-6 10z" />
