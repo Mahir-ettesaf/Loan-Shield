@@ -134,3 +134,29 @@ Baseline was the previous site; every section was restyled, not just the step ca
 - Flows re-checked after the restyle: example, message-only, checklist-only, permissions (granted → caution, risk pill), calculator (৳4,250 / ৳5,000 / ৳750 · 17.6% · 920%), reset, EN toggle, `#help` anchor lands at 88 px under the sticky header.
 - Zero cross-origin requests; fonts resolve only to the eight self-hosted faces.
 - Screenshots: `shots/visual2-desktop-{hero,checker,calculator,steps,help}.png`, `shots/visual2-mobile-{hero,result,calculator}.png`.
+
+---
+
+## Permanent hosting — Cloudflare Pages (done)
+
+- **Live URL: https://loan-shield.pages.dev** (project `loan-shield`, branch `main`, account id `77d526fff707c28f3f6d42610d57c747`).
+- Deploy account: OAuth login stored by wrangler in `%APPDATA%\xdg.config\.wrangler` for `mahiretteasaf08@gmail.com`.
+- Tool: `wrangler@4.172.1` as a dev dependency. The project was created once with
+  `npx wrangler pages project create loan-shield --production-branch main`.
+- Redeploy with either:
+  - `bash scripts/deploy-cf.sh` (builds, then `wrangler pages deploy dist --project-name loan-shield --branch main`), or
+  - `npx wrangler pages deploy dist --project-name loan-shield --branch main --commit-dirty=true` once logged in.
+- `base: './'` in `vite.config.ts` keeps every asset path relative, so the build works at the Pages root and under any preview subdomain.
+- `.cf-token` / `.cf-account` support token auth if the OAuth session is ever lost; both are git-ignored.
+
+**Verified on https://loan-shield.pages.dev** (signed out, no local server involved):
+- Title, Bangla hero and all five step cards render; hero gradient `#F3EFE6 → #DDECE4` served from the CDN.
+- Zero cross-origin requests; Hind Siliguri reports loaded (`document.fonts.check` true).
+- Example button → receipt ৳৪,২৫০ / ৳৫,০০০ / ৳৭৫০ · ১৭.৬% · ৯২০%, message verdict "উচ্চ-ঝুঁকির ধরন" with 4 matched phrases, 7 permission rows.
+- Permission rows → granted gives "সতর্ক থাকুন" plus a risk pill.
+- Reset clears the textarea, the result, and returns the receipt to its empty state.
+- EN toggle switches to `lang="en"` with "Check a loan offer" and English step titles.
+- No horizontal overflow at 320 / 390 / 768 / 1440.
+- Screenshots: `shots/prod-desktop-{hero,checker,permissions,calculator,steps,help}.png`, `shots/prod-mobile-{hero,result,calculator}.png`.
+
+The old trycloudflare tunnel URL is only a convenience mirror and dies with its process; treat the Pages URL as canonical.
