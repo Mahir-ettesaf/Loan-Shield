@@ -1,54 +1,59 @@
 # Loan Shield — handoff note
 
-Project: `C:/Users/A1/loan-shield` (new git repo, 1 commit, no remote)
-Stack: React 18 + TypeScript + Vite 5, Vitest. Static, client-only, no backend.
+Project: `C:/Users/A1/loan-shield` (git repo, local only, no remote)
+Stack: Preact 11 + TypeScript 5.6 + Vite 5.4, Vitest 2.1. Static, client-only, no backend.
 
 ## Run it
 
 ```bash
 cd /c/Users/A1/loan-shield
-npm install
+npm ci
 npm run dev        # http://localhost:5173
-npm test           # 51 tests
-npm run build      # → dist/ (static, deployable anywhere)
-npm run preview    # serves dist/
+npm test           # 58 tests
+npm run build      # tsc -b && vite build -> dist/
+npm run preview    # serve dist/
 ```
+
+## Public state (review preview)
+
+Live review URL: https://talking-digit-barrier-arising.trycloudflare.com
+
+Served by `vite preview` on port 4322 behind a free Cloudflare quick tunnel. It is
+temporary: it lives only while those two processes run on this machine. The durable
+host (FreePi Sites) refused to publish with "image input is not available for this
+account", so the static build still needs a real host to go live permanently.
 
 ## Where things live
 
-- `src/domain/` — all rules and maths, no React. Edit `messageRules.ts` to add warning phrases; weights are fixed per signal (OTP 45, upfront money 40, threats 40, no-documents 26, urgency 24, link 8; thresholds high ≥55, caution ≥22).
-- `src/domain/loanCost.ts` — the four formulas; ৳5,000 / ৳750 / ৳5,000 / 7 days → ৳4,250 received, ৳750 cost, 17.6% period, ~920% simple annualised.
-- `src/content/demo.ts` — the "Try an example" message and the showcase numbers.
+- `src/domain/` — all rules and maths, no framework.
+  - `messageRules.ts` — signal table (OTP 60, upfront money 55, threats 60, no-documents 26, urgency 24, link 8; thresholds high ≥55, caution ≥22), negation tokens. Add warning phrases here.
+  - `analyzeMessage.ts` — matching, clause-bounded negation, scoring, highlight ranges.
+  - `loanCost.ts` — the four formulas.
+- `src/content/demo.ts` — the fictional example and the ৳5,000 scenario.
 - `src/components/` — presentation only; `src/i18n.ts` holds the Bangla-first / English switch.
 
-## Verified
+## Design decisions that matter
 
-- `npm test`: 51/51 pass (Bangla, English and Roman-Bangla signals; worked loan example; invalid numbers; missing information; permissions unknown vs none-observed; a light permission alone is not called safe; verdict combination).
-- `npm run build`: clean `tsc -b` + Vite build (208 kB JS, 18 kB CSS, gzip 71/4.5 kB).
-- Real browser (headless Chrome, production build): demo fills all three steps → High-Risk Pattern everywhere, ৳4,250 / ৳750 / 17.6% / 920%, 0 missing items; English toggle mirrors everything; manual checklist alone produces a result; "Clear and start again" resets and drops the verdict to Caution with all three gaps listed; zero console errors and zero failed requests.
-- No horizontal overflow at 360, 390, 768, 900 and 1280 px; sticky header does not overlap.
-- Screenshots: `shots/desktop-hero.png`, `shots/desktop-cost.png`, `shots/desktop-result.png`, `shots/mobile-flow.png`, `shots/mobile-result.png` (git-ignored).
+- The channel is context only: it adds 0 points and never moves the verdict. Shown as "প্রসঙ্গ".
+- Negation is respected ("no guarantee", "never ask for your PIN", "গ্যারান্টি নেই") and is bounded to one clause so "no documents!" cannot cancel the next sentence.
+- A link alone (8 pts) never raises the verdict, and no URL is ever opened.
+- "Lower Observed Risk" is never shown while information is missing.
+- Preact core (not preact/compat, not React): the compat layer carries `__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED` that a host scanner flags.
+- Inputs use `onInput`, not `onChange`: Preact fires `change` on blur only.
 
-## Deliberate decisions
+## Verified (December 2026)
 
-- Never opens or verifies a link from pasted text; a link alone (8 pts) does not raise the verdict.
-- Never shows "Lower Observed Risk" while any step is unchecked, too short (<8 words) or unparseable.
-- `notChecked` and `noneObserved` are separate answers; unknown is never treated as safe.
-- The upfront-fee warning stays visible until the user confirms the fee is deducted from the promised amount.
-- No storage of any kind — no localStorage, no cookies, no analytics.
-
-## Fixes applied after the first audit
-
-- Bangla cost row now prints the duration in Bangla digits ("৭ দিনের খরচ"), not "7 দিনের খরচ".
-- Skip link is visible as a pill when focused (was permanently `sr-only`).
-- A single light permission (e.g. location) with the rest unchecked now reports Caution, not Lower Observed Risk.
-- The result card's empty-state line uses `verdict.untouched`, so an invalid cost entry no longer shows "nothing has been entered yet".
-- Privacy copy now states plainly that the typeface alone comes from Google Fonts.
-- Dead code removed: `hasDigit`, `channelIsReason`, `channelWeightOf`, `observedReasons`, `LevelMeta.short`, unused `.text-muted`.
-- `*.tsbuildinfo` and `shots/` are git-ignored.
+- `npm ci`, `npm test` (58/58), `npm run build` all clean.
+- Public HTTPS URL, fresh browser session, no cookies: loads, no login field, no festival/prototype branding, no console errors, no failed requests.
+- Network panel: exactly three same-origin requests (document, JS, CSS) and nothing after typing or analysing — no third-party requests at all.
+- Message-only flow on the public URL: "no documents … 750 taka processing fee first within 10 minutes" → High-Risk Pattern with three named signals, permissions and cost listed as unknown.
+- Fictional example on the public URL: ৳4,250 received, ৳750 cost, 17.6% over 7 days, ~920% simple annualised, 0 missing items.
+- Manual checklist-only flow, empty state ("এখনো যাচাই শুরু হয়নি"), reset, and the EN toggle all work; English mirrors the same numbers.
+- Mobile 390×844: no horizontal overflow; keyboard: skip link is the first Tab stop and becomes visible, focus outlines present on every stop, Space toggles chips.
+- Screenshots: `shots/public-mobile.png`, `shots/final-mobile-*.png` (git-ignored). `look_at_image` returned HTTP 403, so layout was checked by DOM measurement, not by eye.
 
 ## Not done / next
 
-Public deployment (user chose to stay local), share-to-check, screenshot OCR, Bangla voice guidance, live Bangladesh Bank lender lookup, printed QR one-pager.
+Durable publishing needs a host account (see above). Then: share-to-check, screenshot OCR, Bangla voice guidance, in-app licensed-lender search, printed QR one-pager.
 
-Official contacts in the app were checked against bb.org.bd and cid.gov.bd: 999, 16236 + bb.cipc@bb.org.bd, 01320-010148 + cyber@police.gov.bd. Re-check before any republication.
+Official contacts in the app were checked against bb.org.bd (CIPC 16236, licensed banks/FCs page, MFS providers PDF) and cid.gov.bd (Cyber Police Centre 01320-010148). Re-check before any republication.

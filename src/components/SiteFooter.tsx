@@ -27,8 +27,8 @@ export function SiteFooter() {
           <p style={{ marginTop: 10 }}>
             {tr(
               lang,
-              'টিম সতর্ক · বিসিএস আইসিটি ফেস্ট ২০২৬ · কোনো ডেটা সংগ্রহ করা হয় না।',
-              'Team Sotorko · BCS ICT Fest 2026 · No data is collected.',
+              'টিম সতর্ক · সাউথইস্ট ইউনিভার্সিটি · কোনো ডেটা সংগ্রহ করা হয় না।',
+              'Team Sotorko · Southeast University · No data is collected.',
             )}
           </p>
         </div>

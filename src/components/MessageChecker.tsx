@@ -4,7 +4,7 @@ import { signalLabel } from '../domain/messageSummary'
 import { SIGNAL_EXAMPLE } from '../content/signalExamples'
 import { tr, useLang } from '../i18n'
 import { HighlightedText } from './HighlightedText'
-import { LevelBadge, LockIcon, MessageIcon, SparkIcon, StepHead } from './ui'
+import { LevelBadge, LockIcon, SparkIcon, StepHead } from './ui'
 
 const CHANNELS: Array<{ id: ChannelId; label: Record<'bn' | 'en', string> }> = [
   { id: 'sms', label: { bn: 'SMS', en: 'SMS' } },
@@ -73,7 +73,7 @@ export function MessageChecker({
             </span>
             <textarea
               value={text}
-              onChange={(event) => onText(event.target.value)}
+              onInput={(event) => onText(event.currentTarget.value)}
               placeholder={tr(
                 lang,
                 'যেমন: অভিনন্দন! আপনার লোন অনুমোদিত হয়েছে। ফি আগে পাঠান…',
@@ -100,6 +100,13 @@ export function MessageChecker({
                 </button>
               ))}
             </div>
+            <p className="channel-context">
+              {tr(
+                lang,
+                'মাধ্যম শুধু প্রসঙ্গ — যে চ্যানেলেই আসুক, আগে টাকা চাওয়া বা OTP চাওয়ার সতর্কতা একই থাকে।',
+                'The channel is context only — a demand for upfront money or an OTP warns the same way whatever channel it arrived through.',
+              )}
+            </p>
           </div>
 
           <details className="mt-lg">
@@ -123,7 +130,7 @@ export function MessageChecker({
                   <input
                     type="checkbox"
                     checked={checklist.includes(id)}
-                    onChange={() => onChecklist(id)}
+                    onInput={() => onChecklist(id)}
                   />
                   <span>
                     {signalLabel(id, lang)}
@@ -194,18 +201,32 @@ export function MessageChecker({
                     ))}
                   </ul>
                 ) : null}
+
+                {result.negated.length > 0 ? (
+                  <p className="negation-note">
+                    {tr(
+                      lang,
+                      `“নেই / না / never” দিয়ে বাতিল হওয়া বাক্যাংশ হিসাবে ধরা হয়নি: ${result.negated
+                        .map((id) => signalLabel(id, lang))
+                        .join(', ')}।`,
+                      `Phrases cancelled by “no / not / never” were not counted: ${result.negated
+                        .map((id) => signalLabel(id, lang))
+                        .join(', ')}.`,
+                    )}
+                  </p>
+                ) : null}
               </div>
             ) : (
-              <p className="privacy-note">
-                <MessageIcon size={15} />
-                <span>
+              <div className="result-panel result-panel--pending">
+                <LevelBadge level={null} pendingText={tr(lang, 'এখনো যাচাই শুরু হয়নি', 'Not checked yet')} />
+                <p className="result-summary">
                   {tr(
                     lang,
-                    'উপরের বাক্সে অফারের লেখা দিলেই এখানে সাথে সাথে বাংলায় ফলাফল দেখাবে।',
-                    'Paste the offer above and a plain-language result appears here straight away.',
+                    'উপরের বাক্সে অফারের লেখা দিলেই এখানে সাথে সাথে বাংলায় ফলাফল দেখাবে। অনুমতি বা ঋণের অঙ্ক না দিলেও এই ফলাফল পাবেন।',
+                    'Paste the offer above and a plain-language result appears here straight away. You get it even without filling in permissions or loan amounts.',
                   )}
-                </span>
-              </p>
+                </p>
+              </div>
             )}
           </div>
         </div>

@@ -122,9 +122,19 @@ export function VerdictCard({
         <div className="card mt-lg">
           <div className="verdict-grid">
             <div>
-              <LevelBadge level={verdict.level} />
+              <LevelBadge
+                level={verdict.level}
+                pending={verdict.untouched}
+                pendingText={tr(lang, 'এখনো যাচাই শুরু হয়নি', 'Not checked yet')}
+              />
               <p className="verdict-headline" aria-live="polite">
-                {headline[lang]}
+                {verdict.untouched
+                  ? tr(
+                      lang,
+                      'উপরের যেকোনো একটি ধাপ পূরণ করলেই ফলাফল দেখা যাবে। বার্তা যাচাই করাই সবচেয়ে দ্রুত পথ — অনুমতি বা ঋণের অঙ্ক লাগবে না।',
+                      'Fill in any of the steps above to see a result. Checking a message is the fastest route — permissions and loan amounts are not needed.',
+                    )
+                  : headline[lang]}
               </p>
 
               <p className="verdict-headline" style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
@@ -157,9 +167,9 @@ export function VerdictCard({
                       {message.channel ? (
                         <li>
                           <span>
-                            {tr(lang, 'এসেছে ', 'Arrived via ')}
+                            {tr(lang, 'প্রসঙ্গ: এসেছে ', 'Context: arrived via ')}
                             <span className="signal-quote">{CHANNEL_TEXT[message.channel][lang]}</span>
-                            {tr(lang, ' থেকে', '')}
+                            {tr(lang, ' থেকে — মাধ্যম ঝুঁকির হিসাবে ধরা হয় না', ' — the channel is not scored')}
                           </span>
                         </li>
                       ) : null}
@@ -255,8 +265,8 @@ export function VerdictCard({
           <p className="disclaimer">
             {tr(
               lang,
-              'এই ফলাফল শুধু আপনি যে তথ্য দিয়েছেন তার ওপর নির্ভর করে, এবং এটি কোনো প্রতিষ্ঠান বা অ্যাপ সম্পর্কে আইনি রায় নয়। লোন শিল্ড কোনো অ্যাপের নাম ধরে অভিযোগ করে না — এটি শুধু আচরণের ধরন দেখায়। চূড়ান্ত সিদ্ধান্ত আপনার; সন্দেহ থাকলে বাংলাদেশ ব্যাংকের অনুমোদিত প্রতিষ্ঠানের তালিকা ও স্থানীয় আইনজীবী বা গ্রাহক অধিকার সংস্থার পরামর্শ নিন।',
-              'This result reflects only the information you provided and is not a legal verdict on any app or institution. Loan Shield does not accuse any named app — it points at patterns of behaviour. The final decision is yours; when in doubt, check Bangladesh Bank’s list of licensed institutions and ask a lawyer or a consumer rights organisation.',
+              'এই ফলাফল শুধু দেখা যাওয়া সংকেতের ওপর নির্ভর করে — এটি কোনো ঋণদাতাকে যাচাই করে না এবং নিরাপত্তার নিশ্চয়তা দেয় না। এটি কোনো প্রতিষ্ঠান বা অ্যাপ সম্পর্কে আইনি রায়ও নয়; লোন শিল্ড কোনো অ্যাপের নাম ধরে অভিযোগ করে না, শুধু আচরণের ধরন দেখায়। চূড়ান্ত সিদ্ধান্ত আপনার; সন্দেহ থাকলে বাংলাদেশ ব্যাংকের অনুমোদিত প্রতিষ্ঠানের তালিকায় নাম মিলিয়ে দেখুন এবং প্রয়োজনে আইনজীবী বা গ্রাহক অধিকার সংস্থার পরামর্শ নিন।',
+              'This result reflects observed signals only — it does not verify a lender and it does not guarantee safety. It is not a legal verdict on any institution or app either: Loan Shield never accuses a named app, it only points at patterns of behaviour. The final decision is yours; when in doubt, match the name against Bangladesh Bank’s list of licensed institutions and, if needed, ask a lawyer or a consumer rights organisation.',
             )}
           </p>
         </div>

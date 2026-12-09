@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { analyzeMessage } from './analyzeMessage'
-import { SIGNAL_RULES } from './messageRules'
+import { analyzeMessage, isNegated } from './analyzeMessage'
+import { CHANNEL_IDS, SIGNAL_RULES } from './messageRules'
 
 const ids = (text: string, channel: Parameters<typeof analyzeMessage>[0]['channel'] = null) =>
   analyzeMessage({ text, channel, lang: 'bn' }).findings.map((finding) => finding.id)
@@ -134,11 +134,72 @@ describe('manual checklist', () => {
   })
 })
 
-describe('channel alone', () => {
-  it('treats an unsolicited WhatsApp offer as a reason to look', () => {
+describe('negation: the same words can also be a reassurance', () => {
+  it('does not count “কোনো গ্যারান্টি নেই” as a guarantee', () => {
+    const result = analyzeMessage({
+      text: 'আমাদের কোনো গ্যারান্টি নেই, তবে আমরা সময়মতো সব শর্ত লিখিতভাবে দিই এবং কোনো লুকানো চার্জ রাখি না।',
+      lang: 'bn',
+    })
+
+    expect(result.findings.map((finding) => finding.id)).not.toContain('instantApproval')
+    expect(result.negated).toContain('instantApproval')
+    expect(result.level).not.toBe('high')
+  })
+
+  it('does not count “we will never ask for your PIN” as a request', () => {
+    const result = analyzeMessage({
+      text: 'We will never ask for your PIN or OTP over the phone, and no processing fee is needed to apply.',
+      lang: 'en',
+    })
+
+    expect(result.findings.map((finding) => finding.id)).not.toContain('credentialRequest')
+    expect(result.findings.map((finding) => finding.id)).not.toContain('upfrontPayment')
+    expect(result.level).not.toBe('high')
+  })
+
+  it('does not count “ডকুমেন্ট ছাড়া” as a negation — it is the offer itself', () => {
+    const result = analyzeMessage({ text: 'কোনো ডকুমেন্ট লাগবে না, শুধু ফোন নম্বর দিলেই হবে।', lang: 'bn' })
+    expect(result.findings.map((finding) => finding.id)).toContain('instantApproval')
+  })
+
+  it('only looks outside the matched phrase when deciding', () => {
+    const text = 'no documents needed'
+    const match = { phrase: 'no documents', start: 0, end: 12 }
+    expect(isNegated(text, match)).toBe(false)
+  })
+})
+
+describe('genuine requests still warn', () => {
+  it('treats a Bangla OTP request as high risk', () => {
+    const result = analyzeMessage({ text: 'আপনার OTP দিন, তারপর কিস্তি চালু হবে।', lang: 'bn' })
+    expect(result.findings.map((finding) => finding.id)).toContain('credentialRequest')
+    expect(result.level).toBe('high')
+  })
+
+  it('treats an upfront fee demand as high risk', () => {
+    const result = analyzeMessage({
+      text: 'Send the 500 taka processing fee first and we will release the loan today.',
+      lang: 'en',
+    })
+    expect(result.findings.map((finding) => finding.id)).toContain('upfrontPayment')
+    expect(result.level).toBe('high')
+  })
+})
+
+describe('the channel is context, not evidence', () => {
+  const text = 'আপনার OTP দিন, তারপর কিস্তি চালু হবে।'
+
+  it('warns identically on every channel', () => {
+    const results = CHANNEL_IDS.map((channel) => analyzeMessage({ text, channel, lang: 'bn' }))
+    expect(new Set(results.map((result) => result.level))).toEqual(new Set(['high']))
+    expect(new Set(results.map((result) => result.score)).size).toBe(1)
+  })
+
+  it('adds no risk points on its own', () => {
     const result = analyzeMessage({ text: '', channel: 'whatsapp', lang: 'bn' })
     expect(result.hasInput).toBe(true)
-    expect(result.score).toBeGreaterThan(0)
+    expect(result.score).toBe(0)
+    expect(result.channel).toBe('whatsapp')
   })
 })
 

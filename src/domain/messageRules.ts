@@ -37,7 +37,9 @@ export const MIN_WORDS_FOR_LOWER_RISK = 8
 export const SIGNAL_RULES: SignalRule[] = [
   {
     id: 'upfrontPayment',
-    weight: 40,
+    // Serious on its own: 55 clears the high bracket by itself, so an upfront
+    // money demand warns the same way whatever channel it arrived through.
+    weight: 55,
     patterns: [
       /ফি\s*(?:আগে|আগেই)/,
       /আগে\s*(?:ফি|টাকা|পেমেন্ট|চার্জ)/,
@@ -62,7 +64,7 @@ export const SIGNAL_RULES: SignalRule[] = [
   },
   {
     id: 'credentialRequest',
-    weight: 45,
+    weight: 60,
     patterns: [
       /ওটিপি/,
       /ও\s*টি\s*পি/,
@@ -81,7 +83,7 @@ export const SIGNAL_RULES: SignalRule[] = [
   },
   {
     id: 'threat',
-    weight: 40,
+    weight: 60,
     patterns: [
       /পরিবারকে\s*(?:জানানো|পাঠানো|ফোন)/,
       /বন্ধুদের\s*(?:জানানো|পাঠানো|মেসেজ)/,
@@ -168,24 +170,27 @@ export const SIGNAL_RULES: SignalRule[] = [
   },
 ]
 
-export interface ChannelRule {
-  id: ChannelId
-  weight: number
-}
+/**
+ * The channel is context, not evidence. A message that demands an upfront
+ * transfer or an OTP warns the same way whether it came by SMS, WhatsApp or a
+ * Facebook ad, so the channel adds no points and never moves the verdict.
+ * It is shown to the reader as background only.
+ */
+export const CHANNEL_IDS: ChannelId[] = ['sms', 'whatsapp', 'facebook', 'apk', 'other', 'notsure']
 
 /**
- * Where the offer arrived matters on its own: licensed lenders contact people
- * through their own app or helpline, not through an unsolicited WhatsApp number.
+ * Negation handling. Offers and advice often contain the same words as a scam
+ * ("we will never ask for your PIN", "কোনো গ্যারান্টি নেই"), so a match is
+ * discarded when the words around it cancel it.
+ *
+ * Only phrases *outside* the match are inspected, which keeps "no documents"
+ * and "ডকুমেন্ট ছাড়া" — a real promise of no paperwork — intact.
  */
-export const CHANNEL_RULES: ChannelRule[] = [
-  { id: 'sms', weight: 10 },
-  { id: 'whatsapp', weight: 25 },
-  { id: 'facebook', weight: 25 },
-  { id: 'apk', weight: 32 },
-  { id: 'other', weight: 18 },
-  { id: 'notsure', weight: 22 },
-]
+export const NEGATION_BEFORE =
+  /(?:\b(?:never|not|no|none|neither|nor|won'?t|will\s+not|do\s+not|don'?t|does\s+not|doesn'?t|cannot|can'?t|without)\b)|(?:কখনো(?:ও|ই)?)/i
 
-export function channelWeight(channel: ChannelId): number {
-  return CHANNEL_RULES.find((rule) => rule.id === channel)?.weight ?? 0
-}
+/** Bangla "does not exist / is not" straight after the phrase: “গ্যারান্টি নেই”. */
+export const NEGATION_AFTER = /(?:নেই|নয়|নাই)/
+
+/** Used together with কখনো to confirm “never … না”. */
+export const NEGATION_PARTICLE = /(?:না|নেই|নয়|নাই)/

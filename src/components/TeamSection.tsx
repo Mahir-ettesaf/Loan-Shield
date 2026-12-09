@@ -28,8 +28,8 @@ export function TeamSection() {
           id="team-title"
           intro={tr(
             lang,
-            'বিসিএস আইসিটি ফেস্ট ২০২৬-এর জন্য তৈরি একটি শিক্ষামূলক প্রোটোটাইপ।',
-            'An educational prototype built for BCS ICT Fest 2026.',
+            'টিম সতর্কের তৈরি একটি বিনামূল্যের হাতিয়ার। এটি কোনো তথ্য সংগ্রহ করে না এবং কোনো প্রতিষ্ঠানের বিরুদ্ধে অভিযোগ করে না।',
+            'A free tool built by Team Sotorko. It collects nothing about you and accuses no institution.',
           )}
         />
 
@@ -52,8 +52,8 @@ export function TeamSection() {
         <p className="team-meta">
           {tr(
             lang,
-            'বিসিএস আইসিটি ফেস্ট ২০২৬ · টিম সতর্ক · সাউথইস্ট ইউনিভার্সিটি, ঢাকা',
-            'BCS ICT Fest 2026 · Team Sotorko · Southeast University, Dhaka',
+            'টিম সতর্ক · সাউথইস্ট ইউনিভার্সিটি, ঢাকা',
+            'Team Sotorko · Southeast University, Dhaka',
           )}
         </p>
 

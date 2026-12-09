@@ -1,4 +1,5 @@
-import { Fragment } from 'react'
+import type { JSX } from 'preact'
+import { Fragment } from 'preact'
 import type { HighlightRange } from '../domain/analyzeMessage'
 
 /**

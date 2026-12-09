@@ -1,9 +1,10 @@
 /**
  * Local message analysis.
  *
- * Input: the pasted text, the channel it arrived through, and any manual
- * checklist ticks. Output: observed signals, a score, a traffic light and a
- * short explanation. No network calls, no link following, no storage.
+ * Input: the pasted text, the channel it arrived through (context only), and
+ * any manual checklist ticks. Output: observed signals, a score, a traffic
+ * light and a short explanation. No network calls, no link following, no
+ * storage. A URL in the text is only ever read as characters.
  */
 
 import { atLeast, type Lang, type RiskLevel } from './types'
@@ -11,8 +12,10 @@ import {
   CAUTION_THRESHOLD,
   HIGH_THRESHOLD,
   MIN_WORDS_FOR_LOWER_RISK,
+  NEGATION_AFTER,
+  NEGATION_BEFORE,
+  NEGATION_PARTICLE,
   SIGNAL_RULES,
-  channelWeight,
   type ChannelId,
   type SignalId,
 } from './messageRules'
@@ -44,8 +47,10 @@ export interface MessageAnalysis {
   score: number
   level: RiskLevel | null
   findings: SignalFinding[]
+  /** Context only: shown to the reader, never scored. */
   channel: ChannelId | null
-  channelScore: number
+  /** Signals whose only matches were cancelled by negation (“… নেই”). */
+  negated: SignalId[]
   insufficientInfo: boolean
   summary: string
   /** Non-overlapping character ranges to highlight in the original text. */
@@ -59,6 +64,15 @@ export interface AnalyzeMessageInput {
   checklist?: SignalId[]
   lang?: Lang
 }
+
+const NEGATION_WINDOW_BEFORE = 60
+const NEGATION_WINDOW_AFTER = 30
+
+/**
+ * Negation only reaches inside one clause. Without this, “no documents!” in
+ * the previous sentence would cancel “processing fee” in the next one.
+ */
+const CLAUSE_BREAK = /[.!?,;:।\n]/
 
 function findAll(text: string, pattern: RegExp): SignalMatch[] {
   const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`
@@ -75,6 +89,28 @@ function findAll(text: string, pattern: RegExp): SignalMatch[] {
     if (matches.length > 12) break
   }
   return matches
+}
+
+/**
+ * True when the words around a match cancel it: “no guarantee”, “never ask for
+ * your PIN”, “গ্যারান্টি নেই”. The matched phrase itself is never inspected,
+ * so “no documents” and “ডকুমেন্ট ছাড়া” still count as the offer they are.
+ */
+export function isNegated(text: string, match: SignalMatch): boolean {
+  const beforeSlice = text.slice(Math.max(0, match.start - NEGATION_WINDOW_BEFORE), match.start)
+  const afterSlice = text.slice(match.end, Math.min(text.length, match.end + NEGATION_WINDOW_AFTER))
+
+  const beforeParts = beforeSlice.split(CLAUSE_BREAK)
+  const before = beforeParts[beforeParts.length - 1]
+  const after = afterSlice.split(CLAUSE_BREAK)[0]
+
+  if (NEGATION_AFTER.test(after)) return true
+  if (NEGATION_BEFORE.test(before)) return true
+
+  const clause = `${before} ${after}`
+  if (/কখনো(?:ও|ই)?/.test(clause) && NEGATION_PARTICLE.test(clause)) return true
+
+  return false
 }
 
 function mergeRanges(ranges: HighlightRange[]): HighlightRange[] {
@@ -103,6 +139,7 @@ export function analyzeMessage(input: AnalyzeMessageInput): MessageAnalysis {
 
   const wordCount = countWords(text)
   const findings: SignalFinding[] = []
+  const negated: SignalId[] = []
   const highlights: HighlightRange[] = []
 
   for (const rule of SIGNAL_RULES) {
@@ -112,25 +149,28 @@ export function analyzeMessage(input: AnalyzeMessageInput): MessageAnalysis {
     }
     if (wordCount === 0) continue
 
-    const matches: SignalMatch[] = []
+    const raw: SignalMatch[] = []
     for (const pattern of rule.patterns) {
       for (const match of findAll(text, pattern)) {
-        if (!matches.some((seen) => seen.start === match.start && seen.end === match.end)) {
-          matches.push(match)
+        if (!raw.some((seen) => seen.start === match.start && seen.end === match.end)) {
+          raw.push(match)
         }
       }
     }
 
-    if (matches.length > 0) {
-      findings.push({ id: rule.id, weight: rule.weight, matches })
-      highlights.push(...matches.map(({ start, end }) => ({ start, end })))
+    const kept = raw.filter((match) => !isNegated(text, match))
+
+    if (kept.length > 0) {
+      findings.push({ id: rule.id, weight: rule.weight, matches: kept })
+      highlights.push(...kept.map(({ start, end }) => ({ start, end })))
+    } else if (raw.length > 0) {
+      negated.push(rule.id)
     }
   }
 
   const hasInput = wordCount > 0 || channel !== null || checklist.length > 0
-  const signalScore = findings.reduce((total, finding) => total + finding.weight, 0)
-  const channelScore = channel ? channelWeight(channel) : 0
-  const score = signalScore + channelScore
+  // The channel is context: it adds nothing to the score.
+  const score = findings.reduce((total, finding) => total + finding.weight, 0)
 
   const insufficientInfo = wordCount < MIN_WORDS_FOR_LOWER_RISK && checklist.length === 0
   let level: RiskLevel | null = null
@@ -161,7 +201,7 @@ export function analyzeMessage(input: AnalyzeMessageInput): MessageAnalysis {
     level,
     findings,
     channel,
-    channelScore,
+    negated,
     insufficientInfo,
     summary,
     highlights: mergeRanges(highlights),

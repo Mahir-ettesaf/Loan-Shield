@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks'
 import { analyzeMessage } from './domain/analyzeMessage'
 import { EMPTY_LOAN_COST_INPUT, reviewLoanCost, type LoanCostInput, type LoanField } from './domain/loanCost'
 import type { ChannelId, SignalId } from './domain/messageRules'
@@ -19,7 +19,6 @@ import { VerdictCard } from './components/VerdictCard'
 import { HowItWorks } from './components/HowItWorks'
 import { HelpSection } from './components/HelpSection'
 import { PrivacySection } from './components/PrivacySection'
-import { Roadmap } from './components/Roadmap'
 import { TeamSection } from './components/TeamSection'
 import { SiteFooter } from './components/SiteFooter'
 import { SparkIcon } from './components/ui'
@@ -165,7 +164,6 @@ export default function App() {
         <HowItWorks />
         <HelpSection />
         <PrivacySection />
-        <Roadmap />
         <TeamSection />
       </main>
 

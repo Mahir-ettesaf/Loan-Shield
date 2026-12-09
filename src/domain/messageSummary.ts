@@ -70,6 +70,11 @@ export const signalLabel = (id: SignalId, lang: Lang): string => SIGNAL_COPY[id]
 export const signalExplanation = (id: SignalId, phrase: string | null, lang: Lang): string =>
   SIGNAL_COPY[id].explain(phrase, lang)
 
+const LIMITS: Record<Lang, string> = {
+  bn: 'মনে রাখুন: এই ফলাফল শুধু দেখা যাওয়া সংকেতের ওপর নির্ভর করে। এটি কোনো ঋণদাতাকে যাচাই করতে পারে না এবং নিরাপত্তার নিশ্চয়তা দেয় না।',
+  en: 'Remember: this result reflects observed signals only. It cannot verify a lender and it does not guarantee safety.',
+}
+
 const CLOSING: Record<RiskLevel, Record<Lang, string>> = {
   high: {
     bn: 'টাকা পাঠাবেন না, অ্যাপ ইনস্টল করবেন না। আগে ঋণদাতাটি বাংলাদেশ ব্যাংকের অনুমোদিত তালিকায় আছে কিনা নিজে যাচাই করুন এবং সব লেনদেনের স্ক্রিনশট ও রসিদ রেখে দিন।',
@@ -116,6 +121,7 @@ export function buildMessageSummary(
 
   if (ranked.length === 0) {
     parts.push(insufficientInfo ? TOO_SHORT[lang] : NO_SIGNAL[lang])
+    parts.push(LIMITS[lang])
     return parts.join(' ')
   }
 
@@ -130,5 +136,6 @@ export function buildMessageSummary(
   // own; the "too short" caveat would only dilute it.
   if (insufficientInfo && level !== 'high') parts.push(TOO_SHORT[lang])
   parts.push(CLOSING[level][lang])
+  parts.push(LIMITS[lang])
   return parts.join(' ')
 }

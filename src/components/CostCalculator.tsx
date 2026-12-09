@@ -103,7 +103,7 @@ export function CostCalculator({
                     type="text"
                     inputMode={item.inputMode}
                     value={input[item.field]}
-                    onChange={(event) => onChange(item.field, event.target.value)}
+                    onInput={(event) => onChange(item.field, event.currentTarget.value)}
                     placeholder={item.field === 'loanDays' ? '7' : '5000'}
                     aria-invalid={errorCode ? 'true' : 'false'}
                     aria-describedby={errorCode ? `err-${item.field}` : undefined}
@@ -146,7 +146,7 @@ export function CostCalculator({
               <input
                 type="checkbox"
                 checked={input.feeDeductedFromPromised}
-                onChange={(event) => onFeeToggle(event.target.checked)}
+                onInput={(event) => onFeeToggle(event.currentTarget.checked)}
               />
               <span>
                 {tr(

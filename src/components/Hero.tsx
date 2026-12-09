@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo } from 'preact/hooks'
 import { analyzeMessage } from '../domain/analyzeMessage'
 import { formatMoney, formatPercent } from '../domain/digits'
 import { reviewLoanCost } from '../domain/loanCost'
@@ -23,7 +23,7 @@ export function Hero({ onTryExample }: { onTryExample: () => void }) {
         <div>
           <p className="hero-badge">
             <span aria-hidden="true">✦</span>
-            {tr(lang, 'BCS ICT Fest 2026 · টিম সতর্ক', 'BCS ICT Fest 2026 · Team Sotorko')}
+            {tr(lang, 'বিনামূল্যে · লগইন ছাড়াই', 'Free to use · no login')}
           </p>
 
           <h1>{tr(lang, 'ঋণের অফার যাচাই করুন', 'Check a loan offer')}</h1>

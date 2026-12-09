@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentChildren, JSX } from 'preact'
 import type { RiskLevel } from '../domain/types'
 import { tr, useLang } from '../i18n'
 
@@ -16,7 +16,7 @@ const base = (size: number) => ({
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
   'aria-hidden': true,
-  focusable: false,
+  focusable: 'false',
 })
 
 export const ShieldCheckIcon = ({ size = 18 }: IconProps) => (
@@ -199,7 +199,7 @@ export function SectionHeading({
 }: {
   eyebrow: string
   title: string
-  intro?: ReactNode
+  intro?: ComponentChildren
   id?: string
 }) {
   return (

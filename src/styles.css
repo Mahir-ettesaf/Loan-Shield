@@ -26,8 +26,13 @@
   --radius: 18px;
   --radius-sm: 12px;
   --shadow: 0 1px 2px rgba(16, 49, 44, 0.06), 0 8px 24px -18px rgba(16, 49, 44, 0.35);
-  --font-bn: 'Noto Sans Bengali', 'Hind Siliguri', 'SolaimanLipi', system-ui, sans-serif;
-  --font-en: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* No web fonts are loaded: the site ships zero third-party requests.
+     These stacks resolve to a locally installed Bangla face on Android
+     (Noto Sans Bengali), Windows (Nirmala UI) and Apple (Bangla Sangam MN). */
+  --font-bn: 'Noto Sans Bengali', 'Noto Sans Bengali UI', 'Hind Siliguri', 'Nirmala UI',
+    'Bangla Sangam MN', 'Bangla MN', Vrinda, Mukti, 'SolaimanLipi', system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+  --font-en: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Bengali', Roboto, Arial, sans-serif;
   --max: 1080px;
 }
 
@@ -926,6 +931,29 @@ textarea[aria-invalid='true'] {
   background: #fffafa;
 }
 
+.result-panel--pending {
+  border-left-color: var(--line-strong);
+  background: var(--paper-2);
+}
+
+.negation-note {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.channel-context {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
 .result-summary {
   margin-top: 10px;
   font-size: 0.94rem;
@@ -1216,6 +1244,25 @@ textarea[aria-invalid='true'] {
   font-size: 0.8rem;
   color: var(--ink-muted);
   line-height: 1.65;
+}
+
+.help-caution {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid #e8c48a;
+  border-radius: var(--radius-sm);
+  background: var(--caution-soft);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: #6b4403;
+}
+
+.help-caution svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .sdg-row {
