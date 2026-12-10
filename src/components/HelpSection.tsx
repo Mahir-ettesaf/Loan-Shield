@@ -76,6 +76,113 @@ export function HelpSection() {
           </a>
         </div>
 
+        {/* Three direct routes for people who acted before reading this page. */}
+        <div className="help-paths" id="help-now">
+          <h3 className="help-paths__title">{tr(lang, 'ইতিমধ্যে কিছু হয়ে গেলে', 'If something already happened')}</h3>
+
+          <article className="help-path-block" id="help-sent">
+            <h4>{tr(lang, 'টাকা পাঠিয়ে ফেলেছি', 'I sent money')}</h4>
+            <ol>
+              <li>
+                {tr(
+                  lang,
+                  'টাকা ফেরাতে নতুন করে কোনো “রিকভারি ফি” বা “প্রসেসিং চার্জ” দেবেন না — এটি দ্বিতীয় প্রতারণার সবচেয়ে সাধারণ ধরন।',
+                  'Do not pay a “recovery fee” or “processing charge” to get the money back — that is the most common second scam.',
+                )}
+              </li>
+              <li>
+                {tr(
+                  lang,
+                  'প্রমাণ রাখুন: ট্রানজেকশন আইডি, প্রাপকের নম্বর, মেসেজের স্ক্রিনশট, কল রেকর্ড।',
+                  'Keep the evidence: transaction ID, the recipient’s number, screenshots of the message, call recordings.',
+                )}
+              </li>
+              <li>
+                {tr(
+                  lang,
+                  'যে MFS বা ব্যাংক দিয়ে পাঠিয়েছেন, তাদের অ্যাপ বা হেল্পলাইন থেকে লেনদেনটি রিপোর্ট করুন এবং প্রতিষ্ঠানের লিখিত জবাব নিন।',
+                  'Report the transaction through the MFS or bank you used and keep their written reply.',
+                )}
+              </li>
+              <li>
+                {tr(
+                  lang,
+                  'অভিযোগ: বাংলাদেশ ব্যাংক সিআইপিসি ১৬২৩৬ (ব্যাংক/এমএফএস), সিআইডি সাইবার পুলিশ সেন্টার ০১৩২০-০১০১৪৮। হুমকি এলে ৯৯৯।',
+                  'Report to Bangladesh Bank CIPC 16236 (bank/MFS) and the CID Cyber Police Centre 01320-010148. Call 999 if you are threatened.',
+                )}
+              </li>
+            </ol>
+          </article>
+
+          <article className="help-path-block" id="help-code">
+            <h4>{tr(lang, 'কোড বা OTP দিয়ে ফেলেছি', 'I shared a code or OTP')}</h4>
+            <ol>
+              <li>
+                {tr(
+                  lang,
+                  'সঙ্গে সঙ্গে অ্যাকাউন্টের পিন/পাসওয়ার্ড বদলান; অ্যাপে “সব ডিভাইস থেকে লগ আউট” থাকলে সেটি চালু করুন।',
+                  'Change the account PIN/password immediately, and use “log out of all devices” if the app offers it.',
+                )}
+              </li>
+              <li>
+                {tr(
+                  lang,
+                  'সম্ভব হলে ওই নম্বরের SIM ব্লক বা বদল করুন — OTP যেখানে যাচ্ছে সেটি বন্ধ না হলে পিন বদলও যথেষ্ট নয়।',
+                  'If you can, block or replace that SIM — changing a PIN is not enough while the OTPs still arrive there.',
+                )}
+              </li>
+              <li>
+                {tr(
+                  lang,
+                  'MFS/ব্যাংকের অফিসিয়াল হেল্পলাইনে জানান যে কোড শেয়ার হয়ে গেছে; লেনদেন বন্ধ করার অনুরোধ লিখিতভাবে নিন।',
+                  'Tell the MFS or bank’s official helpline that a code was shared, and ask in writing for the transactions to be stopped.',
+                )}
+              </li>
+              <li>
+                {tr(
+                  lang,
+                  'টাকা চলে গেলে সিআইপিসি ১৬২৩৬ ও সিআইডি সাইবার পুলিশ সেন্টার ০১৩২০-০১০১৪৮-এ অভিযোগ করুন।',
+                  'If money has moved, report to CIPC 16236 and the CID Cyber Police Centre 01320-010148.',
+                )}
+              </li>
+            </ol>
+          </article>
+
+          <article className="help-path-block" id="help-app">
+            <h4>{tr(lang, 'অ্যাপ ইনস্টল করে ফেলেছি', 'I installed the app')}</h4>
+            <ol>
+              <li>
+                {tr(
+                  lang,
+                  'ফোনের সেটিংস → অ্যাপ → অনুমতি থেকে কনটাক্ট, SMS, ছবি ও কল লগ বন্ধ করুন।',
+                  'Phone Settings → Apps → Permissions: turn off contacts, SMS, photos and call logs.',
+                )}
+              </li>
+              <li>
+                {tr(
+                  lang,
+                  'অ্যাপটি আনইনস্টল করুন, এবং ডিভাইস অ্যাডমিন হিসেবে আছে কি না দেখে বন্ধ করুন।',
+                  'Uninstall the app, and revoke it if it was granted device-admin rights.',
+                )}
+              </li>
+              <li>
+                {tr(
+                  lang,
+                  'কেউ আপনার পরিচিতদের কাছে মেসেজ পাঠালে বা ছবি দিয়ে হুমকি দিলে সবকিছুর স্ক্রিনশট রাখুন — কিছু মুছবেন না।',
+                  'If anyone messages your contacts or threatens you with photos, screenshot everything — delete nothing.',
+                )}
+              </li>
+              <li>
+                {tr(
+                  lang,
+                  'হুমকি বা ব্ল্যাকমেইল হলে ৯৯৯ এবং সিআইডি সাইবার পুলিশ সেন্টার ০১৩২০-০১০১৪৮।',
+                  'For threats or blackmail call 999 and the CID Cyber Police Centre 01320-010148.',
+                )}
+              </li>
+            </ol>
+          </article>
+        </div>
+
         <ol className="help-steps">
           {STEPS.map((step, index) => (
             <li key={index}>

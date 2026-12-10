@@ -180,3 +180,40 @@ The old trycloudflare tunnel URL is only a convenience mirror and dies with its 
 - No horizontal overflow at 320 / 390 / 1280; every action and the checklist row ≥ 40 px tall.
 - `npm test` 63/63, `npm run build` clean.
 - Screenshots: `shots/ux-collapsed-empty.png`, `shots/ux-result-desktop.png`, `shots/ux-checklist-open.png`, `shots/ux-result-mobile.png`.
+
+---
+
+## Offer workflow: screenshots, terms, receipt, comparison (this pass)
+
+New shape of step 1: one input chooser, one result panel, one review, one receipt.
+
+**Screenshot reading** — `public/ocr/` ships `worker.min.js`, `tesseract-core-simd-lstm.wasm(.js)`, `ben.traineddata.gz` (tessdata 4.0.0) and `eng.traineddata.gz`, all same-origin. `src/ocr/reader.ts` imports `tesseract.js@6.0.1` dynamically, so the paste flow never downloads it; on reset it calls `disposeOcr()` and terminates the worker. Images are validated (PNG/JPEG/WebP, ≤ 8 MB), greyscaled, contrast-stretched and upscaled to ~1600 px before OCR. Progress, retry, cancel, replace and a manual-entry fallback are wired; a stale-run guard (`runRef`) drops results from an image the user has already replaced. Object URLs are revoked on replace, remove and reset.
+
+**Terms review** — `src/domain/offerTerms.ts` proposes approved amount, fee, total repayment and period, each with the exact source phrase. Phone numbers, OTPs, percentages, dates and "৭ দিন"-style durations are excluded from money fields; conflicting figures are flagged. A fee stays `unclear` until the user picks one of four states. `src/domain/termsDraft.ts` refuses to build a receipt while the state is unclear — an unknown fee is never treated as zero, and a separately paid fee is never subtracted.
+
+**Receipt** — “Confirm and calculate” hands `{promised, deduction, repayment, days, feeDeductedFromPromised}` to the existing `reviewLoanCost`, so the acceptance example yields ৳4,250 / ৳5,000 / ৳750 · 17.6% · 920% in both the new receipt and the step-3 calculator.
+
+**Questions** — generated from the draft's gaps (`buildQuestions`), copied only when ticked, never containing message text, numbers, phone numbers or codes; clipboard failure falls back to a read-only textarea.
+
+**Comparison** — `OfferSnapshot` freezes reviewed offers (max two, session only), states "Unknown" for missing figures and adds observations, never a winner badge.
+
+**Help shortcut** — three paths (`#help-sent`, `#help-code`, `#help-app`) in the result card and in Help & Reporting, each with its own steps and the already-verified contacts.
+
+### Verification (production, https://loan-shield.pages.dev)
+
+- `npm test` 99/99, `npm run build` clean; OCR assets return 200 from the Pages origin.
+- Acceptance example: fee starts unclear, confirm disabled, receipt withheld; after “deducted”, receipt and calculator both show ৳4,250 / ৳5,000 / ৳750 / 17.6% / 920%.
+- Screenshot flow: upload → progress → editable text (English read at 94% confidence, figures correct) → confirm → same pipeline and terms card.
+- Error states: unsupported type and > 8 MB produce a readable message plus retry and “type it instead”.
+- Comparison: A (৳4,250 / ৳5,000 / ৳750 / 7 days) vs B (৳2,700 / ৳3,600 / ৳900 / 30 days) with period and cost observations.
+- Reset clears text, terms, receipt, calculator and the screenshot, collapses the checklist and disposes the worker; the comparison keeps its own reset.
+- Network on the page: 8 same-origin requests before OCR, zero cross-origin; models load only when a screenshot is read.
+- Layout: no horizontal overflow at 320/360/390/1280 in both languages; mobile comparison renders as per-metric cards.
+- Screenshots: `shots/feat-screenshot-review.png`, `shots/feat-receipt.png`, `shots/feat-comparison.png` and `-mobile` variants.
+
+### Known limitations
+
+- **Bengali OCR accuracy is poor** with the open `ben` model (misreads ৫ as ৮/৯), so Bengali screenshots often need editing; English text reads accurately. The UI shows a confidence line and warns under 85%, and the text must be confirmed before it is checked.
+- First screenshot costs ~9.6 MB (wasm + both models) on a cold cache; the models are cached by the browser afterwards.
+- Clipboard copy needs a user gesture plus permission; in headless Chrome it falls back to the selectable textarea.
+- No real phone screenshot was available for testing; all images were synthetic.
